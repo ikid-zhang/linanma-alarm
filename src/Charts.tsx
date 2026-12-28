@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { colors, dateKey, rows, types } from "./data";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { colors, dateKey, rows } from "./data";
 import Beacon from "./Art";
 export default function Charts({
   pick,
@@ -21,7 +22,16 @@ export default function Charts({
       i === 0 ? `M0 ${y(i)}` : `C${x(i - 0.55)} ${y(i - 1)},${x(i - 0.45)} ${y(i)},${x(i)} ${y(i)}`,
     )
     .join(" ");
-  const totals = types.map((_, i) => records.filter((r) => r.type === i).length);
+  const [page, setPage] = useState(0);
+  const countsByRegion = new Map<string, number>();
+  for (const { region } of records) {
+    countsByRegion.set(region, (countsByRegion.get(region) ?? 0) + 1);
+  }
+  const regions = [...countsByRegion.keys()].sort(
+    (a, b) => countsByRegion.get(b)! - countsByRegion.get(a)!,
+  );
+  const totals = regions.map((region) => countsByRegion.get(region)!);
+  const pages = Math.ceil(regions.length / 5);
   return (
     <div className="charts">
       <section className="overview">
@@ -108,7 +118,28 @@ export default function Charts({
         </div>
       </section>
       <section>
-        <h2>报警类型分布</h2>
+        <div className="flex items-center justify-between">
+          <h2>报警区域分布</h2>
+          {pages > 1 && (
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <button
+                aria-label="上一页区域"
+                disabled={page === 0}
+                onClick={() => setPage(page - 1)}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              {page + 1} / {pages}
+              <button
+                aria-label="下一页区域"
+                disabled={page === pages - 1}
+                onClick={() => setPage(page + 1)}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
         <div className="distribution">
           <div className="donut">
             <svg viewBox="0 0 120 120">
@@ -124,15 +155,18 @@ export default function Charts({
                     transform="rotate(-90 60 60)"
                     fill="none"
                     stroke={colors[i]}
-                    strokeWidth={active === types[i] ? 21 : 17}
+                    strokeWidth={active === regions[i] ? 21 : 17}
                     strokeDasharray={`${Math.max(0, pct - 0.45)} ${100 - pct + 0.45}`}
                     strokeDashoffset={
                       (-totals.slice(0, i).reduce((a, b) => a + b, 0) / records.length) * 100
                     }
-                    onClick={() => pick(types[i])}
+                    onClick={() => {
+                      setPage(Math.floor(i / 5));
+                      pick(regions[i]);
+                    }}
                   >
                     <title>
-                      {types[i]} {n}起
+                      {regions[i]} {n}起
                     </title>
                   </circle>
                 );
@@ -143,14 +177,17 @@ export default function Charts({
             </button>
           </div>
           <div className="legend">
-            {types.map((s, i) => (
-              <button key={s} className={active === s ? "active" : ""} onClick={() => pick(s)}>
-                <i style={{ background: colors[i] }} />
-                {s}
-                <b>{totals[i]}</b>
-                <span>{((100 * totals[i]) / records.length).toFixed(1)}%</span>
-              </button>
-            ))}
+            {regions.map(
+              (s, i) =>
+                Math.floor(i / 5) === page && (
+                  <button key={s} className={active === s ? "active" : ""} onClick={() => pick(s)}>
+                    <i style={{ background: colors[i] }} />
+                    {s}
+                    <b>{totals[i]}</b>
+                    <span>{((100 * totals[i]) / records.length).toFixed(1)}%</span>
+                  </button>
+                ),
+            )}
           </div>
         </div>
       </section>
