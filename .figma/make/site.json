@@ -1,0 +1,10 @@
+{
+  "description": "管理林安码一键报警事件，通过可交互统计图筛选报警记录，帮助工作人员快速掌握事件概况并高效跟进处置。",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
