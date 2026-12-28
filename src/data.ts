@@ -1,5 +1,16 @@
 export const types = ["森林火灾", "盗砍盗伐", "人员求助", "野生动物", "其他报警"];
-export const colors = ["#2677ff", "#19c4b4", "#ffab32", "#8566ee", "#48c2f7"];
+export const colors = [
+  "#2677ff",
+  "#19c4b4",
+  "#ffab32",
+  "#8566ee",
+  "#48c2f7",
+  "#f27579",
+  "#435bb9",
+  "#85c64a",
+  "#d879cb",
+  "#2093a4",
+];
 const names =
   "张建国 李明华 王志强 陈晓燕 刘伟 赵丽华 周建军 吴海涛 徐敏 孙志远 林涛 黄勇 杨帆 何文杰 郑小芳".split(
     " ",
@@ -23,6 +34,7 @@ const texts = [
   ["发现受伤的野生动物", "发现捕猎野生动物的陷阱", "野猪进入村庄附近农田"],
   ["林区道路被倒木阻断", "发现有人倾倒建筑垃圾", "巡护步道护栏损坏"],
 ];
+const regions = addresses.map((address) => address.match(/^.+?(?:街道|镇|乡)/)?.[0] ?? "其他区域");
 export function dateKey(days: number) {
   const d = new Date();
   d.setDate(d.getDate() - days);
@@ -54,6 +66,7 @@ export const rows = Array.from({ length: 60 }, (_, day) => {
       identity: "330185********" + (1000 + ((id * 263) % 9000)),
       type,
       address: addresses[area],
+      region: regions[area],
       area,
       content: texts[type][Math.floor((id - 1) / 5) % 3],
       x: (119.35 + area * 0.04123).toFixed(6),

@@ -29,7 +29,7 @@ import { Forest } from "./Art";
 import PushDetails, { PushStatus, initialFailure } from "./PushDetails";
 import { rows, dateKey, types, details, type Alarm } from "./data";
 
-const blank = { q: "", type: "", from: "", to: "" };
+const blank = { q: "", type: "", from: "", to: "", region: "" };
 const groups = [
   ["首页", House, []],
   ["报警管理", Siren, ["一键报警", "注销记录"]],
@@ -100,7 +100,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", close);
   }, []);
   const records = view === "注销记录" ? rows.filter((r) => r.cancelled) : rows;
-  function search(f = blank, label = "") {
+  function search(f = blank, label = f.region) {
     edit(f);
     apply(f);
     setActive(label);
@@ -118,14 +118,15 @@ export default function App() {
             ? dateKey(0).slice(0, 8) + "01"
             : s;
     search(
-      types.includes(s)
-        ? { ...blank, type: s }
+      records.some((r) => r.region === s)
+        ? { ...blank, region: s }
         : { ...blank, from: d, to: s === d ? d : dateKey(0) },
       s,
     );
   }
   const list = records.filter(
     (r) =>
+      (!filters.region || r.region === filters.region) &&
       (!filters.type || types[r.type] === filters.type) &&
       r.time >= filters.from &&
       (!filters.to || r.time.slice(0, 10) <= filters.to) &&
