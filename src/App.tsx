@@ -77,10 +77,12 @@ function download(list: Alarm[]) {
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 }
 export default function App() {
-  const [dogs, setDogs] = useState(location.hash !== "#alarms");
+  const [route, setRoute] = useState(location.hash);
+  const dogs = route !== "#alarms";
+  const dogId = route.startsWith("#dogs/") ? route.slice(6) : "";
   useEffect(() => {
     function switchPage() {
-      setDogs(location.hash !== "#alarms");
+      setRoute(location.hash);
       setOpen(location.hash === "#alarms" ? "报警管理" : "");
       show("");
       window.scrollTo(0, 0);
@@ -266,7 +268,18 @@ export default function App() {
           <button onClick={() => navigate("首页")}>首页</button>
           <ChevronRight />
           {dogs ? (
-            <b>犬只管理</b>
+            dogId ? (
+              <>
+                <a href="#dogs">犬只管理</a>
+                <ChevronRight />
+                <b>犬只详情</b>
+                <a className="btn ml-auto" href="#dogs">
+                  返回列表
+                </a>
+              </>
+            ) : (
+              <b>犬只管理</b>
+            )
           ) : (
             <>
               报警管理
@@ -276,7 +289,7 @@ export default function App() {
           )}
         </nav>
         <div hidden={!dogs}>
-          <Dogs visible={dogs} />
+          <Dogs visible={dogs} dogId={dogId} />
         </div>
         {!dogs && (
           <div className="workspace">
