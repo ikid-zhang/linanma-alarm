@@ -17,6 +17,7 @@ import {
   breedRanking,
   places,
   statuses,
+  sizes,
   dogDetails,
   type DogRecord,
 } from "./dogData";
@@ -24,6 +25,7 @@ import {
 const empty = {
   q: "",
   breed: "",
+  bodySize: "",
   jurisdiction: "",
   status: "",
   sex: "",
@@ -43,6 +45,7 @@ const headings = [
   "审批状态",
   "操作",
 ];
+const sizeCounts = sizes.map((label) => dogs.filter((d) => d.bodySize === label).length);
 function DogBadge() {
   return (
     <div className="beacon dogBadge" aria-hidden="true">
@@ -74,7 +77,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
     return () => window.removeEventListener("keydown", close);
   }, [visible]);
   if (!visible) return null;
-  function search(next = empty, label = next.jurisdiction || next.breed) {
+  function search(next = empty, label = next.bodySize || next.jurisdiction || next.breed) {
     edit(next);
     apply(next);
     select(label);
@@ -88,12 +91,13 @@ export default function Dogs({ visible }: { visible: boolean }) {
         ? { jurisdiction: key }
         : statuses.includes(key) || key === "已注销"
           ? { status: key }
-          : { from: key, to: key };
+          : { bodySize: key };
     search({ ...empty, ...field }, key);
   }
   const status = (d: DogRecord) => (cancelled[d.id] ? "已注销" : d.status);
   const list = dogs.filter(
     (d) =>
+      (!filters.bodySize || filters.bodySize === d.bodySize) &&
       (!filters.breed || filters.breed === d.breed) &&
       (!filters.jurisdiction || filters.jurisdiction === d.jurisdiction) &&
       (!filters.status || filters.status === status(d)) &&
@@ -108,7 +112,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
   );
   const current = Math.min(page, Math.max(1, Math.ceil(list.length / size)));
   function field(
-    key: "breed" | "jurisdiction" | "status" | "sex" | "owner" | "vaccine",
+    key: "bodySize" | "breed" | "jurisdiction" | "status" | "sex" | "owner" | "vaccine",
     label: string,
     options: string[],
   ) {
@@ -152,7 +156,6 @@ export default function Dogs({ visible }: { visible: boolean }) {
       <DashboardCharts
         title="犬只总数"
         unit="只"
-        trend="犬只登记趋势"
         distribution="辖区分布"
         pick={pick}
         active={active}
@@ -160,6 +163,32 @@ export default function Dogs({ visible }: { visible: boolean }) {
         stats={statuses.map((s) => [s, dogs.filter((d) => status(d) === s).length])}
         records={dogs.map((d) => ({ day: d.day, category: d.jurisdiction }))}
       >
+        <section>
+          <h2>犬只体型分布</h2>
+          <div className="sizeBars">
+            {sizes.map((label, i) => {
+              const count = sizeCounts[i];
+              return (
+                <button
+                  key={label}
+                  aria-pressed={filters.bodySize === label}
+                  onClick={() => pick(label)}
+                >
+                  <div>
+                    <i style={{ height: `${(count / Math.max(...sizeCounts)) * 78}%` }}>
+                      <b>{count} 只</b>
+                    </i>
+                  </div>
+                  {label}
+                  <span>{((count / dogs.length) * 100).toFixed(1)}%</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-center text-xs text-slate-500">
+            体重分界：小型 &lt; 10 kg，大型 ≥ 25 kg
+          </p>
+        </section>
         <section>
           <h2>犬只品种 Top 10</h2>
           <div className="breedRanking">
@@ -235,6 +264,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
             <ChevronDown size={15} className={advanced ? "rotate-180" : ""} />
           </button>
           <div className="extra" hidden={!advanced}>
+            {field("bodySize", "犬只体型", sizes)}
             {field("jurisdiction", "管辖区域", places)}
             {field("sex", "犬只性别", ["公", "母"])}
             {field("owner", "养犬人", ["已关联", "未关联"])}

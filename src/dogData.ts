@@ -11,6 +11,7 @@ export const breeds = [
   "博美犬",
   "雪纳瑞",
 ];
+export const sizes = ["大型犬", "中型犬", "小型犬"];
 export const statuses = ["已通过", "待审批", "已驳回"];
 const names =
   "财财 黄辣丁 土豆 小白 小黄 闹闹 二美 二胖 三胖 豆豆 奶糖 元宝 汤圆 琪琪 可乐 花卷 旺财 奶茶 糯米 布丁 团子 小七 点点 麦穗 阿福".split(
@@ -42,6 +43,7 @@ export const dogs = Array.from({ length: 101 }, (_, i) => {
   const review =
     statuses[[0, 0, 1, 0, 2, 1, 0, 0, 0, 0][i] ?? (i % 11 === 0 ? 2 : i % 5 === 0 ? 1 : 0)];
   const status = (i % 13 === 4 || i % 17 === 5) && review === statuses[0] ? statuses[1] : review;
+  const weight = [14, 9, 5, 6, 25, 11, 17, 27, 3, 7][breedIndex] + (i % 3);
   const years = 1 + ((i * 5) % 7);
   const owner =
     i % 13 === 4 || i % 17 === 5
@@ -71,7 +73,8 @@ export const dogs = Array.from({ length: 101 }, (_, i) => {
     sex: (i * 3) % 7 < 3 ? "公" : "母",
     breed: breeds[breedIndex],
     years,
-    weight: [14, 9, 5, 6, 25, 11, 17, 27, 3, 7][breedIndex] + (i % 3),
+    weight,
+    bodySize: weight >= 25 ? sizes[0] : weight >= 10 ? sizes[1] : sizes[2],
     height: [42, 36, 26, 25, 54, 26, 49, 56, 20, 32][breedIndex] + (i % 4),
     color: ["黄白", "赤色", "棕色", "白色", "金色", "黄白", "黑白", "黑色", "白色", "椒盐色"][
       breedIndex
@@ -108,6 +111,7 @@ export function dogDetails(d: DogRecord) {
         犬只年龄: d.years + " 岁",
         犬只毛色: d.color,
         犬只体重: d.weight + " kg",
+        犬只体型: d.bodySize,
         犬只身高: d.height + " cm",
         其他特征: "—",
         备注: "—",
