@@ -1,14 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  ChevronDown,
-  Download,
-  Search,
-  RotateCcw,
-  X,
-  PawPrint,
-  ShieldCheck,
-  Dog,
-} from "lucide-react";
+import { Download, Search, RotateCcw, X, PawPrint, ShieldCheck, Dog } from "lucide-react";
 import { DashboardCharts } from "./Charts";
 import Pagination from "./Pagination";
 import {
@@ -22,18 +13,8 @@ import {
   type DogRecord,
 } from "./dogData";
 
-const empty = {
-  q: "",
-  breed: "",
-  bodySize: "",
-  jurisdiction: "",
-  status: "",
-  sex: "",
-  owner: "",
-  vaccine: "",
-  from: "",
-  to: "",
-};
+const approvalUnits = [...new Set(dogs.map((d) => d.approvalUnit))];
+const empty = { jurisdiction: "", approvalUnit: "", status: "", breed: "", bodySize: "" };
 const headings = [
   "犬只昵称",
   "关联养犬人",
@@ -60,8 +41,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
     [draft, edit] = useState(empty),
     [active, select] = useState(""),
     [page, go] = useState(1),
-    [size, resize] = useState(10),
-    [advanced, expand] = useState(false);
+    [size, resize] = useState(10);
   const [dialog, show] = useState<{ dog: DogRecord; title: string }>(),
     [reason, setReason] = useState(""),
     [cancelled, cancel] = useState<Record<string, string>>({});
@@ -101,21 +81,10 @@ export default function Dogs({ visible }: { visible: boolean }) {
       (!filters.breed || filters.breed === d.breed) &&
       (!filters.jurisdiction || filters.jurisdiction === d.jurisdiction) &&
       (!filters.status || filters.status === status(d)) &&
-      (!filters.sex || d.sex === filters.sex) &&
-      (!filters.owner || !!d.owner === (filters.owner === "已关联")) &&
-      (!filters.vaccine || !!d.vaccines.length === (filters.vaccine === "有记录")) &&
-      d.time >= filters.from &&
-      (!filters.to || d.time.slice(0, 10) <= filters.to) &&
-      [d.name, d.id, d.operator, d.dept, d.owner?.name, d.owner?.phone].some((s) =>
-        s?.includes(filters.q.trim()),
-      ),
+      (!filters.approvalUnit || filters.approvalUnit === d.approvalUnit),
   );
   const current = Math.min(page, Math.max(1, Math.ceil(list.length / size)));
-  function field(
-    key: "bodySize" | "breed" | "jurisdiction" | "status" | "sex" | "owner" | "vaccine",
-    label: string,
-    options: string[],
-  ) {
+  function field(key: Exclude<keyof typeof empty, "bodySize">, label: string, options: string[]) {
     return (
       <label>
         {label}
@@ -152,7 +121,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
   }
   const dog = dialog?.dog;
   return (
-    <div className="workspace dogs">
+    <div className={size === 10 ? "workspace dogs fitTen" : "workspace dogs"}>
       <DashboardCharts
         title="犬只总数"
         unit="只"
@@ -236,16 +205,10 @@ export default function Dogs({ visible }: { visible: boolean }) {
             search(draft);
           }}
         >
-          <label>
-            关键词
-            <input
-              placeholder="请输入犬只昵称、养犬人或操作人"
-              value={draft.q}
-              onChange={(e) => edit({ ...draft, q: e.target.value })}
-            />
-          </label>
-          {field("breed", "犬只品种", breeds)}
+          {field("jurisdiction", "辖区", places)}
+          {field("approvalUnit", "审批单位", approvalUnits)}
           {field("status", "审批状态", [...statuses, "已注销"])}
+          {field("breed", "犬只品种", breeds)}
           <button className="btn primary">
             <Search />
             查询
@@ -254,89 +217,59 @@ export default function Dogs({ visible }: { visible: boolean }) {
             <RotateCcw />
             重置
           </button>
-          <button
-            type="button"
-            className="link flex gap-1 items-center"
-            aria-expanded={advanced}
-            onClick={() => expand(!advanced)}
-          >
-            高级搜索
-            <ChevronDown size={15} className={advanced ? "rotate-180" : ""} />
-          </button>
-          <div className="extra" hidden={!advanced}>
-            {field("bodySize", "犬只体型", sizes)}
-            {field("jurisdiction", "管辖区域", places)}
-            {field("sex", "犬只性别", ["公", "母"])}
-            {field("owner", "养犬人", ["已关联", "未关联"])}
-            {field("vaccine", "疫苗接种", ["有记录", "无记录"])}
-            <label>
-              登记时间
-              <input
-                type="date"
-                max={draft.to}
-                value={draft.from}
-                onChange={(e) => edit({ ...draft, from: e.target.value })}
-              />
-              至
-              <input
-                type="date"
-                min={draft.from}
-                value={draft.to}
-                onChange={(e) => edit({ ...draft, to: e.target.value })}
-              />
-            </label>
-          </div>
         </form>
-        <table>
-          <thead>
-            <tr>
-              {headings.map((h) => (
-                <th key={h}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {list.slice((current - 1) * size, current * size).map((d) => (
-              <tr key={d.id}>
-                <td>{d.name}</td>
-                <td title={d.owner?.name}>{d.owner ? "是" : "否"}</td>
-                <td>{d.breed}</td>
-                <td>{d.sex}</td>
-                <td>{d.operator}</td>
-                <td>{d.time}</td>
-                <td>{d.dept}</td>
-                <td>
-                  <span className={"tag review" + statuses.indexOf(status(d))}>{status(d)}</span>
-                </td>
-                <td>
-                  <div className="dogActions">
-                    <button className="link" onClick={() => open(d, "犬只详情")}>
-                      查看
-                    </button>
-                    {status(d) === statuses[0] && (
-                      <button className="link" onClick={() => open(d, "犬只证")}>
-                        犬只证查看
-                      </button>
-                    )}
-                    {!cancelled[d.id] && (
-                      <button className="text-red-500" onClick={() => open(d, "注销犬只")}>
-                        注销
-                      </button>
-                    )}
-                  </div>
-                </td>
+        <div className="dogTable">
+          <table>
+            <thead>
+              <tr>
+                {headings.map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {!list.length && (
-          <div className="text-center py-14 text-slate-500">
-            暂无符合条件的犬只记录　
-            <button className="link" onClick={() => search()}>
-              清除筛选
-            </button>
-          </div>
-        )}
+            </thead>
+            <tbody>
+              {list.slice((current - 1) * size, current * size).map((d) => (
+                <tr key={d.id}>
+                  <td>{d.name}</td>
+                  <td title={d.owner?.name}>{d.owner ? "是" : "否"}</td>
+                  <td>{d.breed}</td>
+                  <td>{d.sex}</td>
+                  <td>{d.operator}</td>
+                  <td>{d.time}</td>
+                  <td>{d.dept}</td>
+                  <td>
+                    <span className={"tag review" + statuses.indexOf(status(d))}>{status(d)}</span>
+                  </td>
+                  <td>
+                    <div className="dogActions">
+                      <button className="link" onClick={() => open(d, "犬只详情")}>
+                        查看
+                      </button>
+                      {status(d) === statuses[0] && (
+                        <button className="link" onClick={() => open(d, "犬只证")}>
+                          犬只证查看
+                        </button>
+                      )}
+                      {!cancelled[d.id] && (
+                        <button className="text-red-500" onClick={() => open(d, "注销犬只")}>
+                          注销
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!list.length && (
+            <div className="text-center py-14 text-slate-500">
+              暂无符合条件的犬只记录　
+              <button className="link" onClick={() => search()}>
+                清除筛选
+              </button>
+            </div>
+          )}
+        </div>
         <Pagination total={list.length} page={current} size={size} go={go} resize={resize} />
       </section>
       {dialog && dog && (
@@ -384,7 +317,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
                   养犬人　{dog.owner?.name ?? "未关联"}　{dog.owner?.phone}
                 </p>
                 <p>
-                  签发单位　{dog.dept}　　签发日期　{dog.reviewTime.slice(0, 10)}
+                  签发单位　{dog.approvalUnit}　　签发日期　{dog.reviewTime.slice(0, 10)}
                 </p>
               </div>
             )}
