@@ -27,15 +27,15 @@ import {
 import Charts from "./Charts";
 import { Forest } from "./Art";
 import PushDetails, { PushStatus, initialFailure } from "./PushDetails";
-import { rows, dateKey, types, details, type Alarm } from "./data";
+import { rows, dateKey, details, type Alarm } from "./data";
 
-const blank = { q: "", type: "", from: "", to: "", region: "" };
+const blank = { q: "", status: "", from: "", to: "", region: "" };
 const groups = [
   ["首页", House, []],
-  ["报警管理", Siren, ["一键报警", "注销记录"]],
+  ["报警管理", Siren, ["一键报警"]],
   ["人员管理", Users, ["报警人信息"]],
   ["林区管理", MapPinned, ["报警地址统计"]],
-  ["统计分析", ChartNoAxesCombined, ["报警类型统计", "每日报警统计"]],
+  ["统计分析", ChartNoAxesCombined, ["每日报警统计"]],
   ["系统设置", Settings, ["列表设置"]],
 ] as const;
 const headers = [
@@ -43,7 +43,7 @@ const headers = [
   "报警人姓名",
   "报警人电话",
   "报警时间",
-  "报警类型",
+  "注销状态",
   "报警地址名称",
   "报警内容",
   "110推送状态",
@@ -77,7 +77,6 @@ export default function App() {
   const [retries, setRetries] = useState<Record<number, number>>({});
   const [collapsed, collapse] = useState(false),
     [open, setOpen] = useState("报警管理"),
-    [view, setView] = useState("一键报警"),
     [modal, show] = useState(""),
     [alarm, inspect] = useState<Alarm>(),
     [draft, edit] = useState(blank),
@@ -99,7 +98,6 @@ export default function App() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
-  const records = view === "注销记录" ? rows.filter((r) => r.cancelled) : rows;
   function search(f = blank, label = f.region) {
     edit(f);
     apply(f);
@@ -118,16 +116,16 @@ export default function App() {
             ? dateKey(0).slice(0, 8) + "01"
             : s;
     search(
-      records.some((r) => r.region === s)
+      rows.some((r) => r.region === s)
         ? { ...blank, region: s }
         : { ...blank, from: d, to: s === d ? d : dateKey(0) },
       s,
     );
   }
-  const list = records.filter(
+  const list = rows.filter(
     (r) =>
       (!filters.region || r.region === filters.region) &&
-      (!filters.type || types[r.type] === filters.type) &&
+      (!filters.status || r.status === filters.status) &&
       r.time >= filters.from &&
       (!filters.to || r.time.slice(0, 10) <= filters.to) &&
       [r.name, r.phone, r.address, r.content, r.identity].some((v) => v.includes(filters.q.trim())),
@@ -137,8 +135,7 @@ export default function App() {
     start = (page - 1) * size;
   function navigate(s: string) {
     show("");
-    if (["首页", "一键报警", "注销记录"].includes(s)) {
-      setView(s === "首页" ? "一键报警" : s);
+    if (["首页", "一键报警"].includes(s)) {
       setOpen("报警管理");
       search();
       sort(false);
@@ -149,12 +146,7 @@ export default function App() {
     inspect(r);
     show("报警详情");
   }
-  const dimension = (r: Alarm) =>
-    modal === "报警地址统计"
-      ? r.address
-      : modal === "报警类型统计"
-        ? types[r.type]
-        : r.time.slice(0, 10);
+  const dimension = (r: Alarm) => (modal === "报警地址统计" ? r.address : r.time.slice(0, 10));
   const pageNumbers = Array.from({ length: pages }, (_, i) => i + 1).filter(
     (n) =>
       n === 1 ||
@@ -237,7 +229,7 @@ export default function App() {
               open === name &&
               items.map((s) => (
                 <button
-                  className={"sub " + (s === view ? "chosen" : "")}
+                  className={"sub " + (s === "一键报警" ? "chosen" : "")}
                   key={s}
                   onClick={() => navigate(s)}
                 >
@@ -256,14 +248,14 @@ export default function App() {
           <ChevronRight />
           报警管理
           <ChevronRight />
-          <b>{view}</b>
+          <b>一键报警</b>
         </nav>
         <div className="workspace">
-          <Charts active={active} pick={pick} records={records} />
+          <Charts active={active} pick={pick} />
           <section className="records">
             <div className="flex items-center justify-between">
               <h2>
-                {view === "一键报警" ? "报警记录" : view}
+                报警记录
                 <span className="text-xs font-normal text-slate-500">110 推送演示</span>
                 {active && (
                   <button className="chip" onClick={() => search()}>
@@ -292,13 +284,13 @@ export default function App() {
                 />
               </label>
               <label>
-                报警类型
+                注销状态
                 <select
-                  value={draft.type}
-                  onChange={(e) => edit({ ...draft, type: e.target.value })}
+                  value={draft.status}
+                  onChange={(e) => edit({ ...draft, status: e.target.value })}
                 >
-                  <option value="">全部类型</option>
-                  {types.map((t) => (
+                  <option value="">全部状态</option>
+                  {["未注销", "已注销"].map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </select>
@@ -383,7 +375,7 @@ export default function App() {
                     <td>{r.phone}</td>
                     <td>{r.time}</td>
                     <td>
-                      <span className={"tag t" + r.type}>{types[r.type]}</span>
+                      <span className={r.cancelled ? "tag cancelled" : "tag"}>{r.status}</span>
                     </td>
                     <td title={r.address}>{r.address}</td>
                     <td title={r.content}>{r.content}</td>
@@ -480,7 +472,7 @@ export default function App() {
               <div>
                 <h3>确认模拟推送至 110 报警平台？</h3>
                 <p>
-                  {alarm.name}　{alarm.time}　{types[alarm.type]}
+                  {alarm.name}　{alarm.time}　{alarm.status}
                 </p>
                 <p className="mt-2">
                   {alarm.address} · {alarm.content}
@@ -536,31 +528,25 @@ export default function App() {
               rows.slice(0, modal === "消息通知" ? 5 : 15).map((r) => (
                 <button className="entry" key={r.id} onClick={() => detail(r)}>
                   {r.name}　
-                  {modal === "消息通知"
-                    ? types[r.type] + "　" + r.time
-                    : r.phone + "　" + r.identity}
+                  {modal === "消息通知" ? r.content + "　" + r.time : r.phone + "　" + r.identity}
                   <ChevronRight size={15} />
                 </button>
               ))}
             {modal.endsWith("统计") &&
-              [...new Set(records.map(dimension))].map((k) => (
+              [...new Set(rows.map(dimension))].map((k) => (
                 <button
                   key={k}
                   className="entry"
                   onClick={() => {
                     search(
-                      modal === "报警地址统计"
-                        ? { ...blank, q: k }
-                        : modal === "报警类型统计"
-                          ? { ...blank, type: k }
-                          : { ...blank, from: k, to: k },
+                      modal === "报警地址统计" ? { ...blank, q: k } : { ...blank, from: k, to: k },
                       k,
                     );
                     show("");
                   }}
                 >
                   {k}
-                  <span>{records.filter((r) => dimension(r) === k).length} 起　›</span>
+                  <span>{rows.filter((r) => dimension(r) === k).length} 起　›</span>
                 </button>
               ))}
           </article>

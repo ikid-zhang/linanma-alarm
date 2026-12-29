@@ -595,25 +595,13 @@
   gap: 6px;
 }
 .chip,
-.t2 {
+.tag {
   color: #176ef2;
   background: #eaf3ff;
 }
-.t0 {
-  color: #ed4946;
-  background: #ffefee;
-}
-.t1 {
-  color: #e9820a;
-  background: #fff4df;
-}
-.t3 {
-  color: #089885;
-  background: #e1f8f2;
-}
-.t4 {
-  color: #7652d5;
-  background: #f0ebff;
+.tag.cancelled {
+  color: #58677e;
+  background: #edf0f5;
 }
 .link {
   color: #146bf2;

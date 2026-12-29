@@ -58,7 +58,6 @@ function Attempt({ alarm, retry }: { alarm: Alarm; retry?: number }) {
     bjrxm: alarm.name,
     bjrdh: alarm.phone,
     bjsj: alarm.time,
-    bjlx: info.报警类型,
     bjdzmc: alarm.address,
     bj_zbx: alarm.x,
     bj_zby: alarm.y,
