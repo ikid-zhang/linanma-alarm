@@ -1,4 +1,3 @@
-export const types = ["森林火灾", "盗砍盗伐", "人员求助", "野生动物", "其他报警"];
 export const colors = [
   "#2677ff",
   "#19c4b4",
@@ -51,7 +50,8 @@ export const rows = Array.from({ length: 60 }, (_, day) => {
     const id = ++n,
       area = (id - 1 + day) % 10,
       k = (id * 37) % 100;
-    const type =
+    const cancelled = id % 19 === 0;
+    const textGroup =
       [0, 1, 2, 3, 0, 4, 1, 2, 0, 3][id - 1] ??
       (k < 36 ? 0 : k < 61 ? 1 : k < 79 ? 2 : k < 92 ? 3 : 4);
     const seconds =
@@ -64,14 +64,14 @@ export const rows = Array.from({ length: 60 }, (_, day) => {
       name: names[(id - 1) % names.length],
       phone: ["138", "159", "137", "186", "135"][id % 5] + "****" + (1000 + ((id * 3571) % 9000)),
       identity: "330185********" + (1000 + ((id * 263) % 9000)),
-      type,
       address: addresses[area],
       region: regions[area],
       area,
-      content: texts[type][Math.floor((id - 1) / 5) % 3],
+      content: texts[textGroup][Math.floor((id - 1) / 5) % 3],
       x: (119.35 + area * 0.04123).toFixed(6),
       y: (30.19 + area * 0.018347).toFixed(6),
-      cancelled: id % 19 === 0,
+      cancelled,
+      status: cancelled ? "已注销" : "未注销",
     };
   });
 }).flat();
@@ -101,7 +101,6 @@ export function details(r: Alarm) {
       报警人电话: r.phone,
       身份证号: r.identity,
       报警时间: r.time,
-      报警类型: types[r.type],
       报警地址ID: "DZ100" + r.area,
       报警坐标X: r.x,
       报警坐标Y: r.y,
@@ -112,7 +111,7 @@ export function details(r: Alarm) {
     录入信息: audit("录入"),
     最后修改信息: audit("最后修改"),
     注销信息: {
-      注销标志: r.cancelled ? "已注销" : "未注销",
+      注销标志: r.status,
       注销原因: r.cancelled ? "重复报警" : "—",
       注销原因备注: r.cancelled ? "同一事件已登记" : "—",
       时间戳: r.time,
