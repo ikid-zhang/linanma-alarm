@@ -11,9 +11,27 @@ import {
 } from "lucide-react";
 import { DashboardCharts } from "./Charts";
 import Pagination from "./Pagination";
-import { dogs, breeds, statuses, dogDetails, type DogRecord } from "./dogData";
+import {
+  dogs,
+  breeds,
+  breedRanking,
+  places,
+  statuses,
+  dogDetails,
+  type DogRecord,
+} from "./dogData";
 
-const empty = { q: "", breed: "", status: "", sex: "", owner: "", vaccine: "", from: "", to: "" };
+const empty = {
+  q: "",
+  breed: "",
+  jurisdiction: "",
+  status: "",
+  sex: "",
+  owner: "",
+  vaccine: "",
+  from: "",
+  to: "",
+};
 const headings = [
   "犬只昵称",
   "关联养犬人",
@@ -56,7 +74,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
     return () => window.removeEventListener("keydown", close);
   }, [visible]);
   if (!visible) return null;
-  function search(next = empty, label = "") {
+  function search(next = empty, label = next.jurisdiction || next.breed) {
     edit(next);
     apply(next);
     select(label);
@@ -66,15 +84,18 @@ export default function Dogs({ visible }: { visible: boolean }) {
     if (!key || active === key) return search();
     const field = breeds.includes(key)
       ? { breed: key }
-      : statuses.includes(key) || key === "已注销"
-        ? { status: key }
-        : { from: key, to: key };
+      : places.includes(key)
+        ? { jurisdiction: key }
+        : statuses.includes(key) || key === "已注销"
+          ? { status: key }
+          : { from: key, to: key };
     search({ ...empty, ...field }, key);
   }
   const status = (d: DogRecord) => (cancelled[d.id] ? "已注销" : d.status);
   const list = dogs.filter(
     (d) =>
       (!filters.breed || filters.breed === d.breed) &&
+      (!filters.jurisdiction || filters.jurisdiction === d.jurisdiction) &&
       (!filters.status || filters.status === status(d)) &&
       (!filters.sex || d.sex === filters.sex) &&
       (!filters.owner || !!d.owner === (filters.owner === "已关联")) &&
@@ -87,7 +108,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
   );
   const current = Math.min(page, Math.max(1, Math.ceil(list.length / size)));
   function field(
-    key: "breed" | "status" | "sex" | "owner" | "vaccine",
+    key: "breed" | "jurisdiction" | "status" | "sex" | "owner" | "vaccine",
     label: string,
     options: string[],
   ) {
@@ -132,13 +153,33 @@ export default function Dogs({ visible }: { visible: boolean }) {
         title="犬只总数"
         unit="只"
         trend="犬只登记趋势"
-        distribution="犬只品种分布"
+        distribution="辖区分布"
         pick={pick}
         active={active}
         icon={<DogBadge />}
         stats={statuses.map((s) => [s, dogs.filter((d) => status(d) === s).length])}
-        records={dogs.map((d) => ({ day: d.day, category: d.breed }))}
-      />
+        records={dogs.map((d) => ({ day: d.day, category: d.jurisdiction }))}
+      >
+        <section>
+          <h2>犬只品种 Top 10</h2>
+          <div className="breedRanking">
+            {breedRanking.map(({ breed, count }, i) => (
+              <button
+                key={breed}
+                aria-pressed={filters.breed === breed}
+                onClick={() => pick(breed)}
+              >
+                <span>{i + 1}</span>
+                {breed}
+                <i>
+                  <i style={{ width: `${(100 * count) / breedRanking[0].count}%` }} />
+                </i>
+                <b>{count}</b>
+              </button>
+            ))}
+          </div>
+        </section>
+      </DashboardCharts>
       <section className="records">
         <div className="flex justify-between items-center">
           <h2>
@@ -194,6 +235,7 @@ export default function Dogs({ visible }: { visible: boolean }) {
             <ChevronDown size={15} className={advanced ? "rotate-180" : ""} />
           </button>
           <div className="extra" hidden={!advanced}>
+            {field("jurisdiction", "管辖区域", places)}
             {field("sex", "犬只性别", ["公", "母"])}
             {field("owner", "养犬人", ["已关联", "未关联"])}
             {field("vaccine", "疫苗接种", ["有记录", "无记录"])}

@@ -32,7 +32,9 @@ export function DashboardCharts({
   distribution,
   icon,
   stats,
+  children,
 }: Controls & {
+  children?: React.ReactNode;
   records: { day: number; category: string }[];
   title: string;
   unit: string;
@@ -136,12 +138,17 @@ export function DashboardCharts({
                     {unit}
                   </em>
                 </i>
-                {i % Math.ceil(range / 7) === 0 && <span>{d.slice(5).replace("-", "/")}</span>}
+                {i % Math.ceil(range / 7) === 0 && (
+                  <span className={i % (2 * Math.ceil(range / 7)) ? "minorDate" : ""}>
+                    {d.slice(5).replace("-", "/")}
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
       </section>
+      {children}
       <section>
         <div className="flex items-center justify-between">
           <h2>{distribution}</h2>

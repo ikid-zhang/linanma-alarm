@@ -1,12 +1,23 @@
 import { dateKey } from "./data";
-export const breeds = ["中华田园犬", "柴犬", "贵宾犬", "比熊犬", "金毛犬"];
+export const breeds = [
+  "中华田园犬",
+  "柴犬",
+  "贵宾犬",
+  "比熊犬",
+  "金毛犬",
+  "柯基犬",
+  "边境牧羊犬",
+  "拉布拉多犬",
+  "博美犬",
+  "雪纳瑞",
+];
 export const statuses = ["已通过", "待审批", "已驳回"];
 const names =
   "财财 黄辣丁 土豆 小白 小黄 闹闹 二美 二胖 三胖 豆豆 奶糖 元宝 汤圆 琪琪 可乐 花卷 旺财 奶茶 糯米 布丁 团子 小七 点点 麦穗 阿福".split(
     " ",
   );
 const people = "陈明 李晓慧 周晓宁 王海 孙梦瑶 林浩 刘敏 吴嘉 赵建国 方悦 何文涛 徐佳".split(" ");
-const places = ["锦城", "青山湖", "天目山", "昌化", "於潜"];
+export const places = ["锦城", "青山湖", "天目山", "昌化", "於潜"];
 const daily = [6, 4, 8, 3, 6, 2, 4];
 export const dogs = Array.from({ length: 101 }, (_, i) => {
   const n = i + 1,
@@ -23,7 +34,8 @@ export const dogs = Array.from({ length: 101 }, (_, i) => {
     new Date((54240 - offset * 2900 - (i % 60)) * 1000).toISOString().slice(11, 19);
   const k = (i * 37) % 101;
   const breedIndex =
-    [0, 1, 0, 3, 1, 0, 2, 2, 2, 4][i] ?? (k < 31 ? 0 : k < 56 ? 1 : k < 76 ? 2 : k < 90 ? 3 : 4);
+    [0, 1, 0, 3, 1, 0, 2, 2, 2, 4][i] ??
+    [23, 41, 55, 67, 77, 85, 91, 96, 99, 101].findIndex((limit) => k < limit);
   const area = (i * 3 + day) % 5,
     place = places[area],
     dept = place + "派出所";
@@ -45,14 +57,12 @@ export const dogs = Array.from({ length: 101 }, (_, i) => {
   const vaccines =
     i % 17 === 5
       ? []
-      : ["狂犬病疫苗", "犬四联疫苗"]
-          .slice(0, i % 4 === 1 ? 1 : 2)
-          .map((type, j) => ({
-            type,
-            date: dateKey(day + 15 + (i % 70) + 30 * j),
-            place: place + "动物诊疗中心",
-            id: `YM${n}-${j + 1}`,
-          }));
+      : ["狂犬病疫苗", "犬四联疫苗"].slice(0, i % 4 === 1 ? 1 : 2).map((type, j) => ({
+          type,
+          date: dateKey(day + 15 + (i % 70) + 30 * j),
+          place: place + "动物诊疗中心",
+          id: `YM${n}-${j + 1}`,
+        }));
   return {
     id,
     day,
@@ -61,12 +71,15 @@ export const dogs = Array.from({ length: 101 }, (_, i) => {
     sex: (i * 3) % 7 < 3 ? "公" : "母",
     breed: breeds[breedIndex],
     years,
-    weight: [14, 9, 5, 6, 25][breedIndex] + (i % 3),
-    height: [42, 36, 26, 25, 54][breedIndex] + (i % 4),
-    color: ["黄白", "赤色", "棕色", "白色", "金色"][breedIndex],
+    weight: [14, 9, 5, 6, 25, 11, 17, 27, 3, 7][breedIndex] + (i % 3),
+    height: [42, 36, 26, 25, 54, 26, 49, 56, 20, 32][breedIndex] + (i % 4),
+    color: ["黄白", "赤色", "棕色", "白色", "金色", "黄白", "黑白", "黑色", "白色", "椒盐色"][
+      breedIndex
+    ],
     operator: people[(i + 3) % people.length],
     dept,
     area,
+    jurisdiction: place,
     status,
     owner,
     vaccines,
@@ -75,6 +88,11 @@ export const dogs = Array.from({ length: 101 }, (_, i) => {
   };
 });
 export type DogRecord = (typeof dogs)[number];
+export const breedRanking = breeds
+  .map((breed) => ({ breed, count: dogs.filter((d) => d.breed === breed).length }))
+  .filter((item) => item.count > 0)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 10);
 export function dogDetails(d: DogRecord) {
   const o = d.owner,
     reviewed = d.status !== statuses[1],
@@ -145,6 +163,7 @@ export function dogDetails(d: DogRecord) {
         责任区代码: code + "01",
         管辖市局代码: "330100",
         管辖分县局代码: "330185",
+        管辖派出所: d.jurisdiction + "派出所",
         管辖派出所代码: code,
         管辖责任区代码: code + "01",
       },
