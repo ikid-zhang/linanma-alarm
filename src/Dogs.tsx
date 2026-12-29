@@ -5,17 +5,16 @@ import DogProfile from "./DogProfile";
 import Pagination from "./Pagination";
 import { dogs, breeds, breedRanking, places, statuses, sizes, type DogRecord } from "./dogData";
 
-const approvalUnits = [...new Set(dogs.map((d) => d.approvalUnit))];
-const empty = { jurisdiction: "", approvalUnit: "", status: "", breed: "", bodySize: "" };
+const empty = { jurisdiction: "", status: "", breed: "", bodySize: "" };
 const headings = [
   "犬只昵称",
   "犬只主人",
   "犬只品种",
   "犬只性别",
-  "操作人",
+  "审批人",
   "录入时间",
   "审批时间",
-  "操作人部门",
+  "审批部门",
   "审批状态",
   "操作",
 ];
@@ -88,8 +87,7 @@ export default function Dogs({ visible, dogId }: { visible: boolean; dogId: stri
       (!filters.bodySize || filters.bodySize === d.bodySize) &&
       (!filters.breed || filters.breed === d.breed) &&
       (!filters.jurisdiction || filters.jurisdiction === d.jurisdiction) &&
-      (!filters.status || filters.status === status(d)) &&
-      (!filters.approvalUnit || filters.approvalUnit === d.approvalUnit),
+      (!filters.status || filters.status === status(d)),
   );
   const current = Math.min(page, Math.max(1, Math.ceil(list.length / size)));
   function field(key: Exclude<keyof typeof empty, "bodySize">, label: string, options: string[]) {
@@ -115,10 +113,10 @@ export default function Dogs({ visible, dogId }: { visible: boolean; dogId: stri
       d.owner?.name ?? "未关联",
       d.breed,
       d.sex,
-      d.operator,
+      d.reviewer,
       d.time,
       d.reviewTime,
-      d.dept,
+      d.approvalUnit,
       status(d),
     ]);
     const csv = [headings.slice(0, -1), ...values].map((row) => row.join(",")).join("\r\n");
@@ -215,7 +213,6 @@ export default function Dogs({ visible, dogId }: { visible: boolean; dogId: stri
           }}
         >
           {field("jurisdiction", "辖区", places)}
-          {field("approvalUnit", "审批单位", approvalUnits)}
           {field("status", "审批状态", [...statuses, "已注销"])}
           {field("breed", "犬只品种", breeds)}
           <button className="btn primary">
@@ -243,10 +240,10 @@ export default function Dogs({ visible, dogId }: { visible: boolean; dogId: stri
                   <td title={d.owner?.name}>{d.owner?.name ?? "未关联"}</td>
                   <td>{d.breed}</td>
                   <td>{d.sex}</td>
-                  <td>{d.operator}</td>
+                  <td>{d.reviewer}</td>
                   <td>{d.time}</td>
                   <td>{d.reviewTime}</td>
-                  <td>{d.dept}</td>
+                  <td>{d.approvalUnit}</td>
                   <td>
                     <span className={"tag review" + statuses.indexOf(status(d))}>{status(d)}</span>
                   </td>

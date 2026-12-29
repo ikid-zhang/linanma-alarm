@@ -81,14 +81,15 @@ export const dogs = Array.from({ length: 101 }, (_, i) => {
     ],
     operator: people[(i + 3) % people.length],
     dept,
-    approvalUnit: status === statuses[1] ? "未审批" : dept,
+    reviewer: status === statuses[1] ? "" : "陈晓东",
+    approvalUnit: status === statuses[1] ? "" : dept,
     area,
     jurisdiction: place,
     status,
     owner,
     vaccines,
     certificate: `LA${time.slice(0, 4)}${String(n).padStart(6, "0")}`,
-    reviewTime: status === statuses[1] ? "—" : time.slice(0, 10) + " 16:28:30",
+    reviewTime: status === statuses[1] ? "" : time.slice(0, 10) + " 16:28:30",
   };
 });
 export type DogRecord = (typeof dogs)[number];
@@ -157,8 +158,8 @@ export function dogDetails(d: DogRecord) {
       rows: [
         {
           审批状态: d.status,
-          审批单位: d.approvalUnit,
-          审批人: reviewed ? "陈晓东" : "—",
+          审批部门: d.approvalUnit,
+          审批人: d.reviewer,
           审批时间: d.reviewTime,
           审批意见: !reviewed
             ? "—"
@@ -179,9 +180,9 @@ export function dogDetails(d: DogRecord) {
       title: "录入及管辖信息",
       rows: [
         {
-          操作人: d.operator,
+          录入人: d.operator,
           录入时间: d.time,
-          操作人部门: d.dept,
+          录入部门: d.dept,
           辖区: d.jurisdiction,
           管辖派出所: d.jurisdiction + "派出所",
         },
