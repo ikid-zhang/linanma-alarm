@@ -1,27 +1,20 @@
 import { useEffect, useState } from "react";
 import { Download, Search, RotateCcw, X, PawPrint, ShieldCheck, Dog } from "lucide-react";
 import { DashboardCharts } from "./Charts";
+import DogProfile from "./DogProfile";
 import Pagination from "./Pagination";
-import {
-  dogs,
-  breeds,
-  breedRanking,
-  places,
-  statuses,
-  sizes,
-  dogDetails,
-  type DogRecord,
-} from "./dogData";
+import { dogs, breeds, breedRanking, places, statuses, sizes, type DogRecord } from "./dogData";
 
 const approvalUnits = [...new Set(dogs.map((d) => d.approvalUnit))];
 const empty = { jurisdiction: "", approvalUnit: "", status: "", breed: "", bodySize: "" };
 const headings = [
   "犬只昵称",
-  "关联养犬人",
+  "犬只主人",
   "犬只品种",
   "犬只性别",
   "操作人",
-  "操作时间",
+  "录入时间",
+  "审批时间",
   "操作人部门",
   "审批状态",
   "操作",
@@ -36,7 +29,7 @@ function DogBadge() {
     </div>
   );
 }
-export default function Dogs({ visible }: { visible: boolean }) {
+export default function Dogs({ visible, dogId }: { visible: boolean; dogId: string }) {
   const [filters, apply] = useState(empty),
     [draft, edit] = useState(empty),
     [active, select] = useState(""),
@@ -57,6 +50,21 @@ export default function Dogs({ visible }: { visible: boolean }) {
     return () => window.removeEventListener("keydown", close);
   }, [visible]);
   if (!visible) return null;
+  if (dogId) {
+    const selected = dogs.find((d) => d.id === dogId);
+    return selected ? (
+      <DogProfile dog={selected} reason={cancelled[selected.id]} />
+    ) : (
+      <div className="workspace">
+        <section>
+          未找到该犬只档案。
+          <a className="link" href="#dogs">
+            返回列表
+          </a>
+        </section>
+      </div>
+    );
+  }
   function search(next = empty, label = next.bodySize || next.jurisdiction || next.breed) {
     edit(next);
     apply(next);
@@ -104,11 +112,12 @@ export default function Dogs({ visible }: { visible: boolean }) {
   function exportDogs() {
     const values = list.map((d) => [
       d.name,
-      d.owner ? "是" : "否",
+      d.owner?.name ?? "未关联",
       d.breed,
       d.sex,
       d.operator,
       d.time,
+      d.reviewTime,
       d.dept,
       status(d),
     ]);
@@ -231,20 +240,21 @@ export default function Dogs({ visible }: { visible: boolean }) {
               {list.slice((current - 1) * size, current * size).map((d) => (
                 <tr key={d.id}>
                   <td>{d.name}</td>
-                  <td title={d.owner?.name}>{d.owner ? "是" : "否"}</td>
+                  <td title={d.owner?.name}>{d.owner?.name ?? "未关联"}</td>
                   <td>{d.breed}</td>
                   <td>{d.sex}</td>
                   <td>{d.operator}</td>
                   <td>{d.time}</td>
+                  <td>{d.reviewTime}</td>
                   <td>{d.dept}</td>
                   <td>
                     <span className={"tag review" + statuses.indexOf(status(d))}>{status(d)}</span>
                   </td>
                   <td>
                     <div className="dogActions">
-                      <button className="link" onClick={() => open(d, "犬只详情")}>
+                      <a className="link" href={`#dogs/${d.id}`}>
                         查看
-                      </button>
+                      </a>
                       {status(d) === statuses[0] && (
                         <button className="link" onClick={() => open(d, "犬只证")}>
                           犬只证查看
@@ -281,26 +291,6 @@ export default function Dogs({ visible }: { visible: boolean }) {
                 <X size={19} />
               </button>
             </div>
-            {dialog.title === "犬只详情" && (
-              <>
-                {cancelled[dog.id] && (
-                  <p className="p-3 bg-slate-100 break-all">已注销 · {cancelled[dog.id]}</p>
-                )}
-                {dogDetails(dog).map(([title, fields]) => (
-                  <div key={title}>
-                    <h3>{title}</h3>
-                    <dl>
-                      {Object.entries(fields).map(([k, v]) => (
-                        <div key={k}>
-                          <dt>{k}</dt>
-                          <dd>{v}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                ))}
-              </>
-            )}
             {dialog.title === "犬只证" && (
               <div className="dogCert">
                 <div className="flex items-center gap-3 text-xl font-bold">

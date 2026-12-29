@@ -88,7 +88,7 @@ export const dogs = Array.from({ length: 101 }, (_, i) => {
     owner,
     vaccines,
     certificate: `LA${time.slice(0, 4)}${String(n).padStart(6, "0")}`,
-    reviewTime: time.slice(0, 10) + " 16:28:30",
+    reviewTime: status === statuses[1] ? "—" : time.slice(0, 10) + " 16:28:30",
   };
 });
 export type DogRecord = (typeof dogs)[number];
@@ -101,77 +101,102 @@ export function dogDetails(d: DogRecord) {
   const o = d.owner,
     reviewed = d.status !== statuses[1],
     code = "3301850" + (d.area + 1);
-  return [
-    [
-      "犬只信息",
-      {
-        犬只ID: d.id,
-        犬只昵称: d.name,
-        犬只品种: d.breed,
-        犬只性别: d.sex,
-        犬只年龄: d.years + " 岁",
-        犬只毛色: d.color,
-        犬只体重: d.weight + " kg",
-        犬只体型: d.bodySize,
-        犬只身高: d.height + " cm",
-        其他特征: "—",
-        备注: "—",
-      },
-    ],
-    [
-      "养犬人及关联信息",
-      o
+  const basic = {
+    犬只昵称: d.name,
+    犬只编号: d.id,
+    犬只品种: d.breed,
+    犬只性别: d.sex,
+    犬只年龄: d.years + " 岁",
+    犬只体型: d.bodySize,
+    犬只体重: d.weight + " kg",
+    犬只身高: d.height + " cm",
+    犬只毛色: d.color,
+    其他特征: "—",
+    备注: "—",
+  };
+  const sections: {
+    title: string;
+    rows: Record<string, string>[];
+    more?: Record<string, string>;
+  }[] = [
+    {
+      title: "犬只主人信息",
+      rows: o
+        ? [
+            {
+              犬只主人: o.name,
+              联系电话: o.phone,
+              证件号码: o.card,
+              居住地址: o.address,
+              领养时间: o.adopted,
+            },
+          ]
+        : [],
+      more: o
         ? {
             关联编号: "GL" + d.id,
             养犬人ID: o.id,
-            养犬人姓名: o.name,
-            联系电话: o.phone,
             证件类型: "居民身份证",
-            证件号码: o.card,
             居住地地址ID: "DZ" + o.id,
-            居住地址: o.address,
-            领养时间: o.adopted,
             关联备注: "—",
           }
-        : { 是否关联养犬人: "否" },
-    ],
-    ...d.vaccines.map((v, i) => [
-      `疫苗接种记录 ${i + 1}`,
-      { 接种编号: v.id, 接种类型: v.type, 接种时间: v.date, 接种地点: v.place, 备注: "—" },
-    ]),
-    ...(!d.vaccines.length ? [["疫苗接种记录", { 接种情况: "暂无记录" }]] : []),
-    [
-      "审批信息",
-      {
-        审批状态: d.status,
-        审批意见: !reviewed
-          ? "—"
-          : d.status === statuses[0]
-            ? "符合登记要求"
-            : "请补充养犬人及免疫证明材料",
-        审核人姓名: reviewed ? "陈晓东" : "—",
-        审核人员ID: reviewed ? "SH10003" : "—",
-        审核时间: reviewed ? d.reviewTime : "—",
-        审批单位: d.approvalUnit,
-        审核部门代码: reviewed ? code : "—",
-      },
-    ],
-    [
-      "登记及管辖信息",
-      {
-        操作人: d.operator,
-        操作时间: d.time,
-        操作人部门: d.dept,
-        派出所代码: code,
+        : undefined,
+    },
+    {
+      title: "疫苗接种记录",
+      rows: d.vaccines.map((v) => ({
+        接种编号: v.id,
+        接种类型: v.type,
+        接种时间: v.date,
+        接种地点: v.place,
+        备注: "—",
+      })),
+    },
+    {
+      title: "审批信息",
+      rows: [
+        {
+          审批状态: d.status,
+          审批单位: d.approvalUnit,
+          审批人: reviewed ? "陈晓东" : "—",
+          审批时间: d.reviewTime,
+          审批意见: !reviewed
+            ? "—"
+            : d.status === statuses[0]
+              ? "符合登记要求"
+              : "请补充养犬人及免疫证明材料",
+        },
+      ],
+      more: reviewed
+        ? {
+            审批人员ID: "SH10003",
+            审批部门代码: code,
+            犬只证号: d.status === statuses[0] ? d.certificate : "—",
+          }
+        : undefined,
+    },
+    {
+      title: "录入及管辖信息",
+      rows: [
+        {
+          操作人: d.operator,
+          录入时间: d.time,
+          操作人部门: d.dept,
+          辖区: d.jurisdiction,
+          管辖派出所: d.jurisdiction + "派出所",
+        },
+      ],
+      more: {
         市局代码: "330100",
         分县局代码: "330185",
+        派出所代码: code,
         责任区代码: code + "01",
         管辖市局代码: "330100",
         管辖分县局代码: "330185",
-        管辖派出所: d.jurisdiction + "派出所",
         管辖派出所代码: code,
         管辖责任区代码: code + "01",
       },
-    ],
-  ] as [string, Record<string, string>][];
+    },
+  ];
+  return { basic, sections };
 }
