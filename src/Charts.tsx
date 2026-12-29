@@ -11,7 +11,6 @@ export default function Charts({ pick, active }: Controls) {
       records={rows.map((r) => ({ day: r.day, category: r.region }))}
       title="报警总数"
       unit="起"
-      trend="报警趋势"
       distribution="报警区域分布"
       icon={<Beacon />}
       stats={[
@@ -19,7 +18,86 @@ export default function Charts({ pick, active }: Controls) {
         ["近7日报警", rows.filter((r) => r.day < 7).length],
         ["本月报警", rows.filter((r) => r.time.startsWith(dateKey(0).slice(0, 7))).length],
       ]}
-    />
+    >
+      <AlarmTrend pick={pick} active={active} />
+    </DashboardCharts>
+  );
+}
+function AlarmTrend({ pick, active }: Controls) {
+  const [range, setRange] = useState(7);
+  const days = Array.from({ length: range }, (_, i) => range - i - 1);
+  const counts = days.map((day) => rows.filter((r) => r.day === day).length);
+  const max = Math.max(4, Math.ceil(Math.max(...counts) / 4) * 4);
+  const x = (i: number) => (i * 400) / (range - 1),
+    y = (i: number) => 120 - (120 * counts[i]) / max;
+  const line = days
+    .map((_, i) =>
+      i === 0 ? `M0 ${y(i)}` : `C${x(i - 0.55)} ${y(i - 1)},${x(i - 0.45)} ${y(i)},${x(i)} ${y(i)}`,
+    )
+    .join(" ");
+  return (
+    <section>
+      <div className="flex justify-between items-center">
+        <h2>报警趋势</h2>
+        <select aria-label="趋势时间范围" value={range} onChange={(e) => setRange(+e.target.value)}>
+          {[7, 14, 30].map((n) => (
+            <option value={n} key={n}>
+              近{n}天
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="trend">
+        {[0, 1, 2, 3, 4].map((j) => (
+          <div className="gridline" style={{ bottom: j * 25 + "%" }} key={j}>
+            <span>{(max * j) / 4}</span>
+          </div>
+        ))}
+        <svg
+          viewBox="0 0 400 120"
+          preserveAspectRatio="none"
+          className="absolute size-full overflow-visible"
+        >
+          <defs>
+            <linearGradient id="area" x2="0" y2="1">
+              <stop stopColor="#379bff" stopOpacity=".35" />
+              <stop offset="1" stopColor="#379bff" stopOpacity=".02" />
+            </linearGradient>
+          </defs>
+          <path d={line + " V120 H0Z"} fill="url(#area)" />
+          <path
+            d={line}
+            fill="none"
+            stroke="#237dff"
+            strokeWidth="2.6"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {days.map((day, i) => {
+          const d = dateKey(day);
+          return (
+            <button
+              key={day}
+              className={"point " + (active === d ? "active" : "")}
+              style={{ left: x(i) / 4 + "%", width: `${85 / range}%` }}
+              onClick={() => pick(d)}
+              aria-label={`${d} ${counts[i]}起`}
+            >
+              <i style={{ top: y(i) / 1.2 + "%" }}>
+                <em>
+                  {d.slice(5)} · {counts[i]}起
+                </em>
+              </i>
+              {i % Math.ceil(range / 7) === 0 && (
+                <span className={i % (2 * Math.ceil(range / 7)) ? "minorDate" : ""}>
+                  {d.slice(5).replace("-", "/")}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 export function DashboardCharts({
@@ -28,7 +106,6 @@ export function DashboardCharts({
   records,
   title,
   unit,
-  trend,
   distribution,
   icon,
   stats,
@@ -38,22 +115,10 @@ export function DashboardCharts({
   records: { day: number; category: string }[];
   title: string;
   unit: string;
-  trend: string;
   distribution: string;
   icon: React.ReactNode;
   stats: [string, number][];
 }) {
-  const [range, setRange] = useState(7);
-  const days = Array.from({ length: range }, (_, i) => range - i - 1);
-  const counts = days.map((day) => records.filter((r) => r.day === day).length);
-  const max = Math.max(4, Math.ceil(Math.max(...counts) / 4) * 4);
-  const x = (i: number) => (i * 400) / (range - 1),
-    y = (i: number) => 120 - (120 * counts[i]) / max;
-  const line = days
-    .map((_, i) =>
-      i === 0 ? `M0 ${y(i)}` : `C${x(i - 0.55)} ${y(i - 1)},${x(i - 0.45)} ${y(i)},${x(i)} ${y(i)}`,
-    )
-    .join(" ");
   const [page, setPage] = useState(0);
   const countsByCategory = new Map<string, number>();
   for (const { category } of records) {
@@ -79,73 +144,6 @@ export function DashboardCharts({
               <b>{count}</b>
             </button>
           ))}
-        </div>
-      </section>
-      <section>
-        <div className="flex justify-between items-center">
-          <h2>{trend}</h2>
-          <select
-            aria-label="趋势时间范围"
-            value={range}
-            onChange={(e) => setRange(+e.target.value)}
-          >
-            {[7, 14, 30].map((n) => (
-              <option value={n} key={n}>
-                近{n}天
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="trend">
-          {[0, 1, 2, 3, 4].map((j) => (
-            <div className="gridline" style={{ bottom: j * 25 + "%" }} key={j}>
-              <span>{(max * j) / 4}</span>
-            </div>
-          ))}
-          <svg
-            viewBox="0 0 400 120"
-            preserveAspectRatio="none"
-            className="absolute size-full overflow-visible"
-          >
-            <defs>
-              <linearGradient id="area" x2="0" y2="1">
-                <stop stopColor="#379bff" stopOpacity=".35" />
-                <stop offset="1" stopColor="#379bff" stopOpacity=".02" />
-              </linearGradient>
-            </defs>
-            <path d={line + " V120 H0Z"} fill="url(#area)" />
-            <path
-              d={line}
-              fill="none"
-              stroke="#237dff"
-              strokeWidth="2.6"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          {days.map((day, i) => {
-            const d = dateKey(day);
-            return (
-              <button
-                key={day}
-                className={"point " + (active === d ? "active" : "")}
-                style={{ left: x(i) / 4 + "%", width: `${85 / range}%` }}
-                onClick={() => pick(d)}
-                aria-label={`${d} ${counts[i]}${unit}`}
-              >
-                <i style={{ top: y(i) / 1.2 + "%" }}>
-                  <em>
-                    {d.slice(5)} · {counts[i]}
-                    {unit}
-                  </em>
-                </i>
-                {i % Math.ceil(range / 7) === 0 && (
-                  <span className={i % (2 * Math.ceil(range / 7)) ? "minorDate" : ""}>
-                    {d.slice(5).replace("-", "/")}
-                  </span>
-                )}
-              </button>
-            );
-          })}
         </div>
       </section>
       {children}
