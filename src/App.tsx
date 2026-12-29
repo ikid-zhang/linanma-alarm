@@ -4,7 +4,7 @@ import {
   TreePine,
   ChevronDown,
   ChevronRight,
-  ChevronLeft,
+  Dog,
   PanelLeftClose,
   House,
   Siren,
@@ -24,6 +24,8 @@ import {
   Clock3,
   Settings,
 } from "lucide-react";
+import Dogs from "./Dogs";
+import Pagination from "./Pagination";
 import Charts from "./Charts";
 import { Forest } from "./Art";
 import PushDetails, { PushStatus, initialFailure } from "./PushDetails";
@@ -33,6 +35,7 @@ const blank = { q: "", status: "", from: "", to: "", region: "" };
 const groups = [
   ["首页", House, []],
   ["报警管理", Siren, ["一键报警"]],
+  ["犬只管理", Dog, []],
   ["人员管理", Users, ["报警人信息"]],
   ["林区管理", MapPinned, ["报警地址统计"]],
   ["统计分析", ChartNoAxesCombined, ["每日报警统计"]],
@@ -74,9 +77,20 @@ function download(list: Alarm[]) {
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 }
 export default function App() {
+  const [dogs, setDogs] = useState(location.hash !== "#alarms");
+  useEffect(() => {
+    function switchPage() {
+      setDogs(location.hash !== "#alarms");
+      setOpen(location.hash === "#alarms" ? "报警管理" : "");
+      show("");
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", switchPage);
+    return () => window.removeEventListener("hashchange", switchPage);
+  }, []);
   const [retries, setRetries] = useState<Record<number, number>>({});
   const [collapsed, collapse] = useState(false),
-    [open, setOpen] = useState("报警管理"),
+    [open, setOpen] = useState(dogs ? "" : "报警管理"),
     [modal, show] = useState(""),
     [alarm, inspect] = useState<Alarm>(),
     [draft, edit] = useState(blank),
@@ -131,11 +145,15 @@ export default function App() {
       [r.name, r.phone, r.address, r.content, r.identity].some((v) => v.includes(filters.q.trim())),
   );
   if (asc) list.reverse();
-  const pages = Math.max(1, Math.ceil(list.length / size)),
-    start = (page - 1) * size;
+  const start = (page - 1) * size;
   function navigate(s: string) {
     show("");
+    if (s === "犬只管理") {
+      location.hash = "dogs";
+      return;
+    }
     if (["首页", "一键报警"].includes(s)) {
+      location.hash = "alarms";
       setOpen("报警管理");
       search();
       sort(false);
@@ -147,14 +165,6 @@ export default function App() {
     show("报警详情");
   }
   const dimension = (r: Alarm) => (modal === "报警地址统计" ? r.address : r.time.slice(0, 10));
-  const pageNumbers = Array.from({ length: pages }, (_, i) => i + 1).filter(
-    (n) =>
-      n === 1 ||
-      n === pages ||
-      Math.abs(n - page) <= 2 ||
-      (page <= 4 && n <= 5) ||
-      (page >= pages - 3 && n > pages - 5),
-  );
   return (
     <div
       className={`${collapsed ? "collapsed" : ""} ${compact ? "compact" : ""}`}
@@ -205,7 +215,16 @@ export default function App() {
           <div className="relative" key={name}>
             <button
               title={name}
-              className={"nav " + (name === "报警管理" ? "current" : "")}
+              className={
+                "nav " +
+                (dogs
+                  ? name === "犬只管理"
+                    ? "chosen"
+                    : ""
+                  : name === "报警管理"
+                    ? "current"
+                    : "")
+              }
               onClick={() => {
                 if (!items.length) return navigate(name);
                 collapse(false);
@@ -229,7 +248,7 @@ export default function App() {
               open === name &&
               items.map((s) => (
                 <button
-                  className={"sub " + (s === "一键报警" ? "chosen" : "")}
+                  className={"sub " + (!dogs && s === "一键报警" ? "chosen" : "")}
                   key={s}
                   onClick={() => navigate(s)}
                 >
@@ -246,218 +265,188 @@ export default function App() {
           </button>
           <button onClick={() => navigate("首页")}>首页</button>
           <ChevronRight />
-          报警管理
-          <ChevronRight />
-          <b>一键报警</b>
+          {dogs ? (
+            <b>犬只管理</b>
+          ) : (
+            <>
+              报警管理
+              <ChevronRight />
+              <b>一键报警</b>
+            </>
+          )}
         </nav>
-        <div className="workspace">
-          <Charts active={active} pick={pick} />
-          <section className="records">
-            <div className="flex items-center justify-between">
-              <h2>
-                报警记录
-                <span className="text-xs font-normal text-slate-500">110 推送演示</span>
-                {active && (
-                  <button className="chip" onClick={() => search()}>
-                    {active}
-                    <X size={13} />
-                  </button>
-                )}
-              </h2>
-              <button className="btn export" disabled={!list.length} onClick={() => download(list)}>
-                <Download />
-                导出
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                search(draft);
-              }}
-            >
-              <label>
-                关键词
-                <input
-                  placeholder="请输入报警人姓名、电话或地址"
-                  value={draft.q}
-                  onChange={(e) => edit({ ...draft, q: e.target.value })}
-                />
-              </label>
-              <label>
-                注销状态
-                <select
-                  value={draft.status}
-                  onChange={(e) => edit({ ...draft, status: e.target.value })}
+        <div hidden={!dogs}>
+          <Dogs visible={dogs} />
+        </div>
+        {!dogs && (
+          <div className="workspace">
+            <Charts active={active} pick={pick} />
+            <section className="records">
+              <div className="flex items-center justify-between">
+                <h2>
+                  报警记录
+                  <span className="text-xs font-normal text-slate-500">110 推送演示</span>
+                  {active && (
+                    <button className="chip" onClick={() => search()}>
+                      {active}
+                      <X size={13} />
+                    </button>
+                  )}
+                </h2>
+                <button
+                  className="btn export"
+                  disabled={!list.length}
+                  onClick={() => download(list)}
                 >
-                  <option value="">全部状态</option>
-                  {["未注销", "已注销"].map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <div
-                className="relative flex items-center gap-2"
-                onClick={(e) => e.stopPropagation()}
-              >
-                报警时间
-                <button type="button" className="date" onClick={() => toggle(!calendar)}>
-                  <CalendarDays size={15} />
-                  {draft.from || "开始日期"}
-                  <span>至</span>
-                  {draft.to || "结束日期"}
+                  <Download />
+                  导出
                 </button>
-                {calendar && (
-                  <div className="calendar">
-                    {(["from", "to"] as const).map((key, i) => (
-                      <label key={key}>
-                        {i ? "结束" : "开始"}日期
-                        <input
-                          type="date"
-                          value={draft[key]}
-                          min={i ? draft.from : undefined}
-                          max={i ? dateKey(0) : draft.to || dateKey(0)}
-                          onChange={(e) => edit({ ...draft, [key]: e.target.value })}
-                        />
-                      </label>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  search(draft);
+                }}
+              >
+                <label>
+                  关键词
+                  <input
+                    placeholder="请输入报警人姓名、电话或地址"
+                    value={draft.q}
+                    onChange={(e) => edit({ ...draft, q: e.target.value })}
+                  />
+                </label>
+                <label>
+                  注销状态
+                  <select
+                    value={draft.status}
+                    onChange={(e) => edit({ ...draft, status: e.target.value })}
+                  >
+                    <option value="">全部状态</option>
+                    {["未注销", "已注销"].map((t) => (
+                      <option key={t}>{t}</option>
                     ))}
-                    <div className="flex justify-end gap-3">
-                      <button type="button" onClick={() => edit({ ...draft, from: "", to: "" })}>
-                        清空
-                      </button>
-                      <button className="btn primary">确定</button>
+                  </select>
+                </label>
+                <div
+                  className="relative flex items-center gap-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  报警时间
+                  <button type="button" className="date" onClick={() => toggle(!calendar)}>
+                    <CalendarDays size={15} />
+                    {draft.from || "开始日期"}
+                    <span>至</span>
+                    {draft.to || "结束日期"}
+                  </button>
+                  {calendar && (
+                    <div className="calendar">
+                      {(["from", "to"] as const).map((key, i) => (
+                        <label key={key}>
+                          {i ? "结束" : "开始"}日期
+                          <input
+                            type="date"
+                            value={draft[key]}
+                            min={i ? draft.from : undefined}
+                            max={i ? dateKey(0) : draft.to || dateKey(0)}
+                            onChange={(e) => edit({ ...draft, [key]: e.target.value })}
+                          />
+                        </label>
+                      ))}
+                      <div className="flex justify-end gap-3">
+                        <button type="button" onClick={() => edit({ ...draft, from: "", to: "" })}>
+                          清空
+                        </button>
+                        <button className="btn primary">确定</button>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-              <button className="btn primary">
-                <Search />
-                查询
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  search();
-                  sort(false);
-                }}
-              >
-                <RotateCcw />
-                重置
-              </button>
-            </form>
-            <table>
-              <thead>
-                <tr>
-                  {headers.map((s, i) => (
-                    <th key={s}>
-                      {i === 3 ? (
-                        <button
-                          onClick={() => {
-                            sort(!asc);
-                            go(1);
-                          }}
-                        >
-                          {s}
-                          <ArrowUpDown size={13} className="inline ml-1" />
-                        </button>
-                      ) : (
-                        s
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {list.slice(start, start + size).map((r, i) => (
-                  <tr key={r.id}>
-                    <td>{start + i + 1}</td>
-                    <td>{r.name}</td>
-                    <td>{r.phone}</td>
-                    <td>{r.time}</td>
-                    <td>
-                      <span className={r.cancelled ? "tag cancelled" : "tag"}>{r.status}</span>
-                    </td>
-                    <td title={r.address}>{r.address}</td>
-                    <td title={r.content}>{r.content}</td>
-                    <td>
-                      <PushStatus failed={initialFailure(r) && !retries[r.id]} />
-                    </td>
-                    <td>
-                      <button className="link" onClick={() => detail(r)}>
-                        查看详情
-                      </button>
-                      {initialFailure(r) && !retries[r.id] && (
-                        <button
-                          className="retry"
-                          onClick={() => {
-                            inspect(r);
-                            show("重新推送");
-                          }}
-                        >
-                          推送
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {!list.length && (
-              <div className="text-center py-14 text-slate-500">
-                暂无符合条件的报警记录　
-                <button className="link" onClick={() => search()}>
-                  清除筛选
+                  )}
+                </div>
+                <button className="btn primary">
+                  <Search />
+                  查询
                 </button>
-              </div>
-            )}
-            <footer>
-              共 {list.length} 条
-              <select
-                value={size}
-                aria-label="每页条数"
-                onChange={(e) => {
-                  resize(+e.target.value);
-                  go(1);
-                }}
-              >
-                {[10, 20, 50].map((n) => (
-                  <option key={n} value={n}>
-                    {n} 条/页
-                  </option>
-                ))}
-              </select>
-              <button disabled={page === 1} onClick={() => go(page - 1)}>
-                <ChevronLeft size={15} />
-              </button>
-              {pageNumbers.map((n, i) => (
-                <div className="flex items-center gap-2" key={n}>
-                  {n - pageNumbers[i - 1] > 1 && "···"}
-                  <button className={n === page ? "primary" : ""} onClick={() => go(n)}>
-                    {n}
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    search();
+                    sort(false);
+                  }}
+                >
+                  <RotateCcw />
+                  重置
+                </button>
+              </form>
+              <table>
+                <thead>
+                  <tr>
+                    {headers.map((s, i) => (
+                      <th key={s}>
+                        {i === 3 ? (
+                          <button
+                            onClick={() => {
+                              sort(!asc);
+                              go(1);
+                            }}
+                          >
+                            {s}
+                            <ArrowUpDown size={13} className="inline ml-1" />
+                          </button>
+                        ) : (
+                          s
+                        )}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.slice(start, start + size).map((r, i) => (
+                    <tr key={r.id}>
+                      <td>{start + i + 1}</td>
+                      <td>{r.name}</td>
+                      <td>{r.phone}</td>
+                      <td>{r.time}</td>
+                      <td>
+                        <span className={r.cancelled ? "tag cancelled" : "tag"}>{r.status}</span>
+                      </td>
+                      <td title={r.address}>{r.address}</td>
+                      <td title={r.content}>{r.content}</td>
+                      <td>
+                        <PushStatus failed={initialFailure(r) && !retries[r.id]} />
+                      </td>
+                      <td>
+                        <button className="link" onClick={() => detail(r)}>
+                          查看详情
+                        </button>
+                        {initialFailure(r) && !retries[r.id] && (
+                          <button
+                            className="retry"
+                            onClick={() => {
+                              inspect(r);
+                              show("重新推送");
+                            }}
+                          >
+                            推送
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!list.length && (
+                <div className="text-center py-14 text-slate-500">
+                  暂无符合条件的报警记录　
+                  <button className="link" onClick={() => search()}>
+                    清除筛选
                   </button>
                 </div>
-              ))}
-              <button disabled={page === pages} onClick={() => go(page + 1)}>
-                <ChevronRight size={15} />
-              </button>
-              前往
-              <input
-                key={page}
-                type="number"
-                defaultValue={page}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") e.currentTarget.blur();
-                }}
-                onBlur={(e) => {
-                  const n = Math.min(pages, Math.max(1, Math.floor(+e.target.value)));
-                  go(n);
-                  e.target.value = String(n);
-                }}
-              />
-              页
-            </footer>
-          </section>
-        </div>
+              )}
+              <Pagination total={list.length} page={page} size={size} go={go} resize={resize} />
+            </section>
+          </div>
+        )}
       </main>
       {modal && (
         <div className="overlay" onClick={() => show("")}>
@@ -538,6 +527,7 @@ export default function App() {
                   key={k}
                   className="entry"
                   onClick={() => {
+                    location.hash = "alarms";
                     search(
                       modal === "报警地址统计" ? { ...blank, q: k } : { ...blank, from: k, to: k },
                       k,
