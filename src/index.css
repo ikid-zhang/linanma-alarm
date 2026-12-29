@@ -925,27 +925,84 @@
   height: 75%;
 }
 .dogs form {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 0.88fr 1.15fr 1fr 1.05fr auto auto;
+  gap: clamp(8px, 1.2vw, 22px);
 }
-.dogs form > label:first-child {
-  max-width: 395px;
-}
-.dogs .extra:not([hidden]) {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  width: 100%;
-}
-.dogs .extra label:first-child {
-  flex: none;
-}
-.dogs .extra input {
-  width: 146px;
+.dogs form label {
   min-width: 0;
-  flex: none;
+  margin: 0;
 }
-.dogs .extra select {
-  width: 100px;
+.dogs form select {
+  width: 0;
+  min-width: 0;
+  flex: 1;
+}
+.dogs.fitTen {
+  height: calc(100dvh - 106px);
+  min-height: 600px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(7px, calc(5vh - 29px), 18px);
+  padding-block: clamp(7px, calc(5vh - 29px), 18px);
+}
+.fitTen .charts section {
+  height: clamp(190px, 26vh, 284px);
+  padding-block: clamp(8px, calc(4vh - 21px), 20px);
+}
+.fitTen .records {
+  --head: clamp(28px, 4vh, 42px);
+  --space: clamp(6px, calc(4vh - 23px), 18px);
+  padding-block: var(--space);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.fitTen form {
+  margin-block: var(--space);
+}
+.fitTen form select,
+.fitTen .btn {
+  height: clamp(28px, 3.8vh, 34px);
+}
+.fitTen footer {
+  padding-top: var(--space);
+}
+.fitTen .dogTable {
+  container-type: size;
+  overflow: auto;
+}
+.fitTen th {
+  height: var(--head);
+}
+.fitTen td {
+  height: calc((100cqh - var(--head) - 2px)/10);
+}
+.compact .fitTen td {
+  height: min(36px, calc((100cqh - var(--head) - 2px)/10));
+}
+@media (max-height: 900px) {
+  .fitTen .breedRanking {
+    margin-top: 4px;
+    line-height: 1.1;
+  }
+  .fitTen .breedRanking span {
+    line-height: 14px;
+  }
+  .fitTen .stats {
+    padding-block: 7px;
+  }
+  .fitTen .sizeBars {
+    margin: 4px 0;
+  }
+  .fitTen .legend button {
+    line-height: 2;
+  }
+  .fitTen .tag {
+    padding-block: 2px;
+  }
+  .fitTen .overview strong {
+    font-size: 34px;
+    margin-top: 6px;
+  }
 }
 .dogs th:nth-child(1) {
   width: 9%;
@@ -1014,9 +1071,6 @@
   box-shadow: 0 10px 25px #0f59a513;
 }
 @media (max-width: 1280px) {
-  .dogs form select {
-    width: 98px;
-  }
   .dogs th:first-child,
   .dogs td:first-child {
     padding-left: 8px;
