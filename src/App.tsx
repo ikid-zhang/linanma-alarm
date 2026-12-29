@@ -24,6 +24,7 @@ import {
   Clock3,
   Settings,
 } from "lucide-react";
+import AlertCenter from "./AlertCenter";
 import Dogs from "./Dogs";
 import Pagination from "./Pagination";
 import Charts from "./Charts";
@@ -34,6 +35,7 @@ import { rows, dateKey, details, type Alarm } from "./data";
 const blank = { q: "", status: "", from: "", to: "", region: "" };
 const groups = [
   ["首页", House, []],
+  ["协同预警中心", Bell, []],
   ["报警管理", Siren, ["一键报警"]],
   ["犬只管理", Dog, []],
   ["人员管理", Users, ["报警人信息"]],
@@ -150,6 +152,10 @@ export default function App() {
   const start = (page - 1) * size;
   function navigate(s: string) {
     show("");
+    if (s === "协同预警中心") {
+      location.hash = "alerts";
+      return;
+    }
     if (s === "犬只管理") {
       location.hash = "dogs";
       return;
@@ -167,6 +173,7 @@ export default function App() {
     show("报警详情");
   }
   const dimension = (r: Alarm) => (modal === "报警地址统计" ? r.address : r.time.slice(0, 10));
+  if (!route || route === "#alerts") return <AlertCenter />;
   return (
     <div
       className={`${collapsed ? "collapsed" : ""} ${compact ? "compact" : ""}`}

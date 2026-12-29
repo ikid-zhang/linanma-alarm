@@ -1,0 +1,629 @@
+body:has(.acStage) {
+  min-width: 0;
+  background: #e4ecf8;
+}
+.acStage {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 30%, #fafdff, #dae6f8);
+  color: #182942;
+  --ink: #1567eb;
+  --dim: #67788f;
+  font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+.acShell {
+  background: #f3f6fb;
+  position: relative;
+  width: min(100vw, 450px);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 16px 55px #1e42782e;
+}
+@media (min-width: 600px) and (min-height: 780px) {
+  .acShell {
+    height: min(940px, calc(100dvh - 36px));
+    border-radius: 26px;
+  }
+}
+.acHead {
+  position: relative;
+  color: white;
+  background: linear-gradient(116deg, #135bdb, #1777fa 60%, #319aff);
+  flex: none;
+  height: 202px;
+  overflow: hidden;
+}
+.acHead:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(
+    ellipse 95% 140px at 85% 130%,
+    transparent 0 9px,
+    #ffffff26 10px,
+    transparent 11px
+  );
+  transform: skewY(-10deg);
+  pointer-events: none;
+}
+.acHead.short {
+  height: 62px;
+}
+.acTitle {
+  height: 58px;
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: center;
+  text-align: center;
+  font-size: 19px;
+  letter-spacing: 0.5px;
+  position: relative;
+  z-index: 1;
+}
+.acTitle :is(a, button) {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.acTitle svg {
+  width: 22px;
+}
+.alertArt {
+  position: absolute;
+  width: 242px;
+  right: -12px;
+  top: 35px;
+  pointer-events: none;
+}
+.acHero {
+  position: relative;
+  margin: 8px 23px;
+}
+.acHero > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #eaf5ff;
+  font-size: 14px;
+}
+.acHero div {
+  text-align: left;
+  font: 700 42px/1.24 Arial;
+  margin-top: 1px;
+}
+.acHero small {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.acScroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  position: relative;
+  padding: 0 15px 12px;
+}
+.acHead:not(.short) + .acScroll {
+  margin-top: -46px;
+}
+.acStats,
+.acPanel,
+.acCard {
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #224a860a;
+}
+.acStats {
+  display: flex;
+  padding: 17px 0 15px;
+  box-shadow: 0 5px 18px #1457af11;
+}
+.acStats button {
+  flex: 1;
+  position: relative;
+}
+.acStats button + button:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14%;
+  height: 72%;
+  border-left: 1px solid #e7ecf4;
+}
+.acStats span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #53637c;
+  font-size: 13px;
+}
+.acStats b {
+  display: block;
+  font: 700 25px/1.12 Arial;
+  margin-top: 6px;
+}
+.acStats button:first-child svg {
+  color: #f29a23;
+}
+.acStats button:nth-child(2) svg {
+  color: var(--ink);
+}
+.acStats button:last-child :is(b, svg),
+.acShell .acLate {
+  color: #e44a42;
+}
+.acSearch,
+.acSearch > div,
+.acSearch > button,
+.acTabs,
+.acFoot,
+.acFoot button,
+.acInfo div,
+.acInfo span,
+.acNav,
+.acButtons,
+.acDates,
+.acRow,
+.acToast,
+.acSheetTitle,
+.acSummary,
+.acClear {
+  display: flex;
+  align-items: center;
+}
+.acSearch {
+  margin: 15px 0 2px;
+  gap: 14px;
+}
+.acSearch > div {
+  flex: 1;
+  background: white;
+  color: #95a4b9;
+  border-radius: 10px;
+  padding: 0 12px;
+  min-width: 0;
+  gap: 8px;
+  height: 42px;
+}
+.acSearch input {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: none;
+  font-size: 14px;
+}
+.acSearch > button {
+  font-size: 14px;
+  gap: 5px;
+  height: 42px;
+  margin-right: 3px;
+}
+.acTabs {
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 5px;
+  margin-bottom: 4px;
+}
+.acTabs button {
+  height: 100%;
+  position: relative;
+  color: #59687d;
+  font-size: 15px;
+}
+.acShell .on {
+  color: var(--ink);
+  font-weight: 600;
+}
+.acTabs .on:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  height: 3px;
+  width: 24px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+.acClear {
+  margin: 4px 0 10px;
+  gap: 4px;
+  color: var(--ink);
+  background: #e3edff;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.acCard {
+  padding: 15px 16px 11px;
+  margin-bottom: 12px;
+}
+.acInfo {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 10px;
+}
+.acInfo strong {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.acIcon {
+  width: 38px;
+  height: 38px;
+  background: #e8f2ff;
+  color: #1769f2;
+  justify-content: center;
+  border-radius: 11px;
+}
+.acIcon.c1 {
+  background: #e2f8f5;
+  color: #00a495;
+}
+.acIcon.c2 {
+  background: #f1edff;
+  color: #805bdd;
+}
+.acIcon.c3 {
+  background: #fff3e2;
+  color: #ed9020;
+}
+.acState {
+  display: inline-flex;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: #edf1f7;
+  color: #6b7586;
+  font-weight: 500;
+}
+.acState.s0 {
+  background: #fff4de;
+  color: #c97709;
+}
+.acState.s1 {
+  background: #ecf4ff;
+  color: #1166eb;
+}
+.acState.s2 {
+  background: #e5f8ef;
+  color: #099576;
+}
+.acInfo div {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: #5b6c84;
+  gap: 17px;
+  margin: 3px 0 13px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.acInfo div span {
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.acInfo div svg {
+  width: 15px;
+  height: 15px;
+  color: #8d9bb1;
+  flex: none;
+}
+.acFoot {
+  border-top: 1px solid #edf0f6;
+  padding-top: 10px;
+  gap: 8px;
+}
+.acFoot > button:first-child {
+  gap: 5px;
+  margin-right: auto;
+  font-size: 13px;
+  color: #708098;
+  flex-wrap: wrap;
+}
+.acFoot small {
+  background: #ffefea;
+  color: #df5b39;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 11px;
+  margin-left: 2px;
+}
+.acMain,
+.acLight {
+  height: 34px;
+  min-width: 78px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: white;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 13px;
+}
+.acLight {
+  background: #ecf4ff;
+  color: var(--ink);
+}
+.acNav {
+  background: white;
+  border-top: 1px solid #e7edf6;
+  flex: none;
+  padding: 9px 0 max(10px, env(safe-area-inset-bottom));
+  box-shadow: 0 -5px 16px #204c9705;
+  z-index: 1;
+}
+.acNav button {
+  flex: 1;
+  font-size: 12px;
+  color: #8795ab;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.acNav .on svg {
+  fill: #e9f3ff;
+}
+.acEmpty,
+.acEnd {
+  text-align: center;
+  color: #8997ac;
+  padding: 18px;
+  font-size: 13px;
+}
+.acEmpty button {
+  display: block;
+  margin: 15px auto;
+}
+.acPanel {
+  padding: 18px;
+  margin-top: 14px;
+}
+.acPanel strong {
+  font-size: 17px;
+}
+.acPanel p,
+.acSheet p {
+  margin-top: 8px;
+  color: var(--dim);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.acSummary {
+  padding-top: 19px;
+}
+.acSummary button {
+  flex: 1;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+}
+.acSummary small {
+  display: block;
+  font-weight: 400;
+  color: var(--dim);
+  font-size: 13px;
+}
+.acBar {
+  width: 100%;
+  text-align: left;
+  margin-top: 19px;
+}
+.acBar b {
+  float: right;
+  color: var(--ink);
+}
+.acBar i {
+  display: block;
+  border-radius: 5px;
+  background: #edf3fa;
+  height: 8px;
+  margin-top: 7px;
+}
+.acBar i i {
+  background: linear-gradient(90deg, #176cf6, #54baff);
+}
+.acRow {
+  width: 100%;
+  gap: 9px;
+  min-height: 51px;
+  border-bottom: 1px solid #edf1f8;
+}
+.acRow span {
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 13px;
+}
+.acShade {
+  position: absolute;
+  inset: 0;
+  background: #09193766;
+  display: flex;
+  align-items: end;
+  z-index: 3;
+}
+.acSheet {
+  background: white;
+  width: 100%;
+  max-height: 91%;
+  overflow: auto;
+  border-radius: 22px 22px 0 0;
+  padding: 0 20px max(22px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.acSheetTitle {
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+  font-weight: 600;
+  font-size: 18px;
+}
+.acSheetTitle button {
+  padding: 8px;
+  color: #697c96;
+}
+.acSheet form {
+  display: block;
+  margin: 0;
+  white-space: normal;
+}
+.acSheet label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 14px 0 7px;
+}
+.acSheet :is(select, input:not([type="checkbox"]), textarea) {
+  border: 1px solid #dae2ef;
+  padding: 9px 11px;
+  border-radius: 9px;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 400;
+  font-size: 16px;
+  min-width: 0;
+  height: 44px;
+  background: white;
+}
+.acSheet textarea {
+  height: 102px;
+  resize: vertical;
+}
+.acSheet .acCheck,
+.acSheet .acUpload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.acUpload {
+  color: var(--ink);
+}
+.acDates {
+  gap: 6px;
+}
+.acButtons {
+  gap: 10px;
+  margin-top: 18px;
+  position: sticky;
+  bottom: 0;
+  background: white;
+  padding: 8px 0;
+}
+.acButtons button {
+  flex: 1;
+  height: 44px;
+}
+.acDescription {
+  background: #f1f6ff;
+  border-radius: 12px;
+  padding: 15px;
+}
+.acDescription strong {
+  font-size: 16px;
+  margin-right: 8px;
+}
+.acDescription p {
+  font-size: 13px;
+  margin-top: 5px;
+}
+.acSheet .acNote {
+  color: #283b58;
+  margin: 14px 0;
+}
+.acSheet h3 {
+  font-weight: bold;
+  margin: 20px 0 10px;
+}
+.acEvent {
+  font-size: 13px;
+  border-left: 2px solid #93c1ff;
+  padding: 4px 10px;
+  margin: 12px 0;
+  color: var(--dim);
+}
+.acEvent b {
+  color: #1e3756;
+}
+.acToast {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 90px;
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: white;
+  background: #14253dee;
+  gap: 7px;
+  width: max-content;
+  max-width: 92%;
+}
+@media (max-width: 380px) {
+  .acScroll {
+    padding-inline: 10px;
+  }
+  .acInfo strong {
+    font-size: 15px;
+  }
+  .acCard {
+    padding-inline: 11px;
+  }
+  .acTabs button {
+    font-size: 14px;
+  }
+  .acInfo div {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .acMain,
+  .acLight {
+    min-width: 60px;
+    padding: 0 10px;
+  }
+  .alertArt {
+    right: -34px;
+  }
+  .acState {
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 740px) {
+  .acHead:not(.short) {
+    height: 179px;
+  }
+  .acHero {
+    margin-top: 0;
+  }
+  .acHero div {
+    font-size: 36px;
+  }
+  .alertArt {
+    height: 120px;
+    top: 26px;
+  }
+  .acStats {
+    padding: 11px 0;
+  }
+  .acSearch {
+    margin-top: 11px;
+  }
+  .acTabs {
+    height: 45px;
+  }
+  .acCard {
+    padding-top: 12px;
+  }
+}
