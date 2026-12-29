@@ -797,3 +797,159 @@
     padding: 20px;
   }
 }
+.dogBadge {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.dogBadge:before,
+.dogBadge:after {
+  content: "";
+  position: absolute;
+  bottom: 1%;
+  width: 90%;
+  height: 26%;
+  border-radius: 50%;
+  background: #c5e3ff;
+  border: 2px solid #fff9;
+  box-shadow: inset 0 -6px 5px #6bb2ff55;
+}
+.dogBadge:after {
+  width: 74%;
+  bottom: 6%;
+  height: 21%;
+  background: linear-gradient(#6ab4ff, #deefff);
+  border-color: #ebfaff;
+}
+.dogBadge > div {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #81deff, #257aff 52%, #1146da);
+  border-radius: 32%;
+  border: 3px solid #b4efff;
+  box-shadow:
+    inset 2px 2px 4px #fff8,
+    inset -5px -6px 4px #0c44ba88,
+    0 6px 0 #1662d4,
+    0 12px 12px #1763dd66;
+  color: white;
+  height: 68%;
+  aspect-ratio: 1;
+  transform: translateY(-9%) rotate(-9deg);
+}
+.dogBadge svg {
+  width: 75%;
+  height: 75%;
+}
+.dogs form {
+  flex-wrap: wrap;
+}
+.dogs form > label:first-child {
+  max-width: 395px;
+}
+.dogs .extra:not([hidden]) {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.dogs .extra label:first-child {
+  flex: none;
+}
+.dogs .extra input {
+  width: 146px;
+  min-width: 0;
+  flex: none;
+}
+.dogs .extra select {
+  width: 100px;
+}
+.dogs th:nth-child(1) {
+  width: 9%;
+}
+.dogs th:nth-child(2) {
+  width: 10%;
+}
+.dogs th:nth-child(3) {
+  width: 10%;
+}
+.dogs th:nth-child(4) {
+  width: 8%;
+}
+.dogs th:nth-child(5) {
+  width: 8%;
+}
+.dogs th:nth-child(6) {
+  width: max(152px, 17%);
+}
+.dogs th:nth-child(8) {
+  width: 9%;
+}
+.dogs th:last-child {
+  width: max(166px, 17%);
+}
+.dogs th:first-child,
+.dogs td:first-child,
+.dogs th:last-child,
+.dogs td:last-child {
+  text-align: left;
+}
+.dogs th:first-child,
+.dogs td:first-child {
+  padding-left: 14px;
+}
+.dogActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 18px);
+}
+.review0 {
+  color: #078265;
+  background: #e1f8f2;
+}
+.review1 {
+  color: #b76a05;
+  background: #fff3dc;
+}
+.review2 {
+  color: #db3d38;
+  background: #ffefee;
+}
+.review-1 {
+  color: #58677e;
+  background: #edf0f5;
+}
+.dogCert {
+  margin: 30px auto;
+  max-width: 540px;
+  border-radius: 16px;
+  border: 1px solid #aed1fa;
+  padding: 28px 32px;
+  color: #11437d;
+  line-height: 2.2;
+  background: linear-gradient(130deg, #eff9ff, #d0e6ff);
+  box-shadow: 0 10px 25px #0f59a513;
+}
+@media (max-width: 1280px) {
+  .dogs form select {
+    width: 98px;
+  }
+  .dogs th:first-child,
+  .dogs td:first-child {
+    padding-left: 8px;
+  }
+  .dogs td,
+  .dogs th {
+    font-size: 12px;
+  }
+  .dogs th:nth-child(4) {
+    width: 7%;
+  }
+  .dogs th:nth-child(5) {
+    width: 7%;
+  }
+  .dogs th:last-child {
+    width: 151px;
+  }
+}

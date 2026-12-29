@@ -1,0 +1,153 @@
+import { dateKey } from "./data";
+export const breeds = ["中华田园犬", "柴犬", "贵宾犬", "比熊犬", "金毛犬"];
+export const statuses = ["已通过", "待审批", "已驳回"];
+const names =
+  "财财 黄辣丁 土豆 小白 小黄 闹闹 二美 二胖 三胖 豆豆 奶糖 元宝 汤圆 琪琪 可乐 花卷 旺财 奶茶 糯米 布丁 团子 小七 点点 麦穗 阿福".split(
+    " ",
+  );
+const people = "陈明 李晓慧 周晓宁 王海 孙梦瑶 林浩 刘敏 吴嘉 赵建国 方悦 何文涛 徐佳".split(" ");
+const places = ["锦城", "青山湖", "天目山", "昌化", "於潜"];
+const daily = [6, 4, 8, 3, 6, 2, 4];
+export const dogs = Array.from({ length: 101 }, (_, i) => {
+  const n = i + 1,
+    id = "QZ" + String(n).padStart(6, "0");
+  let day = 0,
+    offset = i;
+  while (offset >= (daily[day] ?? 1 + ((day * 7) % 5))) {
+    offset -= daily[day] ?? 1 + ((day * 7) % 5);
+    day++;
+  }
+  const time =
+    dateKey(day) +
+    " " +
+    new Date((54240 - offset * 2900 - (i % 60)) * 1000).toISOString().slice(11, 19);
+  const k = (i * 37) % 101;
+  const breedIndex =
+    [0, 1, 0, 3, 1, 0, 2, 2, 2, 4][i] ?? (k < 31 ? 0 : k < 56 ? 1 : k < 76 ? 2 : k < 90 ? 3 : 4);
+  const area = (i * 3 + day) % 5,
+    place = places[area],
+    dept = place + "派出所";
+  const review =
+    statuses[[0, 0, 1, 0, 2, 1, 0, 0, 0, 0][i] ?? (i % 11 === 0 ? 2 : i % 5 === 0 ? 1 : 0)];
+  const status = (i % 13 === 4 || i % 17 === 5) && review === statuses[0] ? statuses[1] : review;
+  const years = 1 + ((i * 5) % 7);
+  const owner =
+    i % 13 === 4 || i % 17 === 5
+      ? null
+      : {
+          id: "YQR" + (1001 + i),
+          name: people[i % people.length],
+          phone: "13" + (i % 10) + "****" + (1000 + i * 31),
+          card: "330185********" + (3010 + i * 19),
+          address: place + (area < 2 ? "街道" : "镇") + "安和路" + (n + 18) + "号",
+          adopted: dateKey(years * 320),
+        };
+  const vaccines =
+    i % 17 === 5
+      ? []
+      : ["狂犬病疫苗", "犬四联疫苗"]
+          .slice(0, i % 4 === 1 ? 1 : 2)
+          .map((type, j) => ({
+            type,
+            date: dateKey(day + 15 + (i % 70) + 30 * j),
+            place: place + "动物诊疗中心",
+            id: `YM${n}-${j + 1}`,
+          }));
+  return {
+    id,
+    day,
+    time,
+    name: names[i % names.length],
+    sex: (i * 3) % 7 < 3 ? "公" : "母",
+    breed: breeds[breedIndex],
+    years,
+    weight: [14, 9, 5, 6, 25][breedIndex] + (i % 3),
+    height: [42, 36, 26, 25, 54][breedIndex] + (i % 4),
+    color: ["黄白", "赤色", "棕色", "白色", "金色"][breedIndex],
+    operator: people[(i + 3) % people.length],
+    dept,
+    area,
+    status,
+    owner,
+    vaccines,
+    certificate: `LA${time.slice(0, 4)}${String(n).padStart(6, "0")}`,
+    reviewTime: time.slice(0, 10) + " 16:28:30",
+  };
+});
+export type DogRecord = (typeof dogs)[number];
+export function dogDetails(d: DogRecord) {
+  const o = d.owner,
+    reviewed = d.status !== statuses[1],
+    code = "3301850" + (d.area + 1);
+  return [
+    [
+      "犬只信息",
+      {
+        犬只ID: d.id,
+        犬只昵称: d.name,
+        犬只品种: d.breed,
+        犬只性别: d.sex,
+        犬只年龄: d.years + " 岁",
+        犬只毛色: d.color,
+        犬只体重: d.weight + " kg",
+        犬只身高: d.height + " cm",
+        其他特征: "—",
+        备注: "—",
+      },
+    ],
+    [
+      "养犬人及关联信息",
+      o
+        ? {
+            关联编号: "GL" + d.id,
+            养犬人ID: o.id,
+            养犬人姓名: o.name,
+            联系电话: o.phone,
+            证件类型: "居民身份证",
+            证件号码: o.card,
+            居住地地址ID: "DZ" + o.id,
+            居住地址: o.address,
+            领养时间: o.adopted,
+            关联备注: "—",
+          }
+        : { 是否关联养犬人: "否" },
+    ],
+    ...d.vaccines.map((v, i) => [
+      `疫苗接种记录 ${i + 1}`,
+      { 接种编号: v.id, 接种类型: v.type, 接种时间: v.date, 接种地点: v.place, 备注: "—" },
+    ]),
+    ...(!d.vaccines.length ? [["疫苗接种记录", { 接种情况: "暂无记录" }]] : []),
+    [
+      "审批信息",
+      {
+        审批状态: d.status,
+        审批意见: !reviewed
+          ? "—"
+          : d.status === statuses[0]
+            ? "符合登记要求"
+            : "请补充养犬人及免疫证明材料",
+        审核人姓名: reviewed ? "陈晓东" : "—",
+        审核人员ID: reviewed ? "SH10003" : "—",
+        审核时间: reviewed ? d.reviewTime : "—",
+        审核单位: reviewed ? d.dept : "—",
+        审核部门代码: reviewed ? code : "—",
+      },
+    ],
+    [
+      "登记及管辖信息",
+      {
+        操作人: d.operator,
+        操作时间: d.time,
+        操作人部门: d.dept,
+        派出所代码: code,
+        市局代码: "330100",
+        分县局代码: "330185",
+        责任区代码: code + "01",
+        管辖市局代码: "330100",
+        管辖分县局代码: "330185",
+        管辖派出所代码: code,
+        管辖责任区代码: code + "01",
+      },
+    ],
+  ] as [string, Record<string, string>][];
+}

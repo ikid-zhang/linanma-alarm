@@ -2,14 +2,44 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { colors, dateKey, rows } from "./data";
 import Beacon from "./Art";
-export default function Charts({
+type Controls = { pick: (value: string) => void; active: string };
+export default function Charts({ pick, active }: Controls) {
+  return (
+    <DashboardCharts
+      pick={pick}
+      active={active}
+      records={rows.map((r) => ({ day: r.day, category: r.region }))}
+      title="报警总数"
+      unit="起"
+      trend="报警趋势"
+      distribution="报警区域分布"
+      icon={<Beacon />}
+      stats={[
+        ["今日报警", rows.filter((r) => r.day === 0).length],
+        ["近7日报警", rows.filter((r) => r.day < 7).length],
+        ["本月报警", rows.filter((r) => r.time.startsWith(dateKey(0).slice(0, 7))).length],
+      ]}
+    />
+  );
+}
+export function DashboardCharts({
   pick,
   active,
-  records = rows,
-}: {
-  pick: (value: string) => void;
-  active: string;
-  records?: typeof rows;
+  records,
+  title,
+  unit,
+  trend,
+  distribution,
+  icon,
+  stats,
+}: Controls & {
+  records: { day: number; category: string }[];
+  title: string;
+  unit: string;
+  trend: string;
+  distribution: string;
+  icon: React.ReactNode;
+  stats: [string, number][];
 }) {
   const [range, setRange] = useState(7);
   const days = Array.from({ length: range }, (_, i) => range - i - 1);
@@ -23,41 +53,35 @@ export default function Charts({
     )
     .join(" ");
   const [page, setPage] = useState(0);
-  const countsByRegion = new Map<string, number>();
-  for (const { region } of records) {
-    countsByRegion.set(region, (countsByRegion.get(region) ?? 0) + 1);
+  const countsByCategory = new Map<string, number>();
+  for (const { category } of records) {
+    countsByCategory.set(category, (countsByCategory.get(category) ?? 0) + 1);
   }
-  const regions = [...countsByRegion.keys()].sort(
-    (a, b) => countsByRegion.get(b)! - countsByRegion.get(a)!,
+  const categories = [...countsByCategory.keys()].sort(
+    (a, b) => countsByCategory.get(b)! - countsByCategory.get(a)!,
   );
-  const totals = regions.map((region) => countsByRegion.get(region)!);
-  const pages = Math.ceil(regions.length / 5);
+  const totals = categories.map((category) => countsByCategory.get(category)!);
+  const pages = Math.ceil(categories.length / 5);
   return (
     <div className="charts">
       <section className="overview">
-        <Beacon />
+        {icon}
         <button className="relative text-left" onClick={() => pick("")}>
-          <h2>报警总数</h2>
-          <strong>{records.length.toLocaleString("en-US")}</strong> 起
+          <h2>{title}</h2>
+          <strong>{records.length.toLocaleString("en-US")}</strong> {unit}
         </button>
         <div className="stats">
-          {["今日报警", "近7日报警", "本月报警"].map((s, i) => (
+          {stats.map(([s, count]) => (
             <button key={s} className={active === s ? "active" : ""} onClick={() => pick(s)}>
               {s}
-              <b>
-                {
-                  records.filter(
-                    (r) => [r.day === 0, r.day < 7, r.time.startsWith(dateKey(0).slice(0, 7))][i],
-                  ).length
-                }
-              </b>
+              <b>{count}</b>
             </button>
           ))}
         </div>
       </section>
       <section>
         <div className="flex justify-between items-center">
-          <h2>报警趋势</h2>
+          <h2>{trend}</h2>
           <select
             aria-label="趋势时间范围"
             value={range}
@@ -104,11 +128,12 @@ export default function Charts({
                 className={"point " + (active === d ? "active" : "")}
                 style={{ left: x(i) / 4 + "%", width: `${85 / range}%` }}
                 onClick={() => pick(d)}
-                aria-label={`${d} ${counts[i]}起`}
+                aria-label={`${d} ${counts[i]}${unit}`}
               >
                 <i style={{ top: y(i) / 1.2 + "%" }}>
                   <em>
-                    {d.slice(5)} · {counts[i]}起
+                    {d.slice(5)} · {counts[i]}
+                    {unit}
                   </em>
                 </i>
                 {i % Math.ceil(range / 7) === 0 && <span>{d.slice(5).replace("-", "/")}</span>}
@@ -119,11 +144,11 @@ export default function Charts({
       </section>
       <section>
         <div className="flex items-center justify-between">
-          <h2>报警区域分布</h2>
+          <h2>{distribution}</h2>
           {pages > 1 && (
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <button
-                aria-label="上一页区域"
+                aria-label="上一页图例"
                 disabled={page === 0}
                 onClick={() => setPage(page - 1)}
               >
@@ -131,7 +156,7 @@ export default function Charts({
               </button>
               {page + 1} / {pages}
               <button
-                aria-label="下一页区域"
+                aria-label="下一页图例"
                 disabled={page === pages - 1}
                 onClick={() => setPage(page + 1)}
               >
@@ -155,29 +180,31 @@ export default function Charts({
                     transform="rotate(-90 60 60)"
                     fill="none"
                     stroke={colors[i]}
-                    strokeWidth={active === regions[i] ? 21 : 17}
+                    strokeWidth={active === categories[i] ? 21 : 17}
                     strokeDasharray={`${Math.max(0, pct - 0.45)} ${100 - pct + 0.45}`}
                     strokeDashoffset={
                       (-totals.slice(0, i).reduce((a, b) => a + b, 0) / records.length) * 100
                     }
                     onClick={() => {
                       setPage(Math.floor(i / 5));
-                      pick(regions[i]);
+                      pick(categories[i]);
                     }}
                   >
                     <title>
-                      {regions[i]} {n}起
+                      {categories[i]} {n}
+                      {unit}
                     </title>
                   </circle>
                 );
               })}
             </svg>
             <button onClick={() => pick("")}>
-              <b>{records.length.toLocaleString("en-US")}</b>报警总数
+              <b>{records.length.toLocaleString("en-US")}</b>
+              {title}
             </button>
           </div>
           <div className="legend">
-            {regions.map(
+            {categories.map(
               (s, i) =>
                 Math.floor(i / 5) === page && (
                   <button key={s} className={active === s ? "active" : ""} onClick={() => pick(s)}>
