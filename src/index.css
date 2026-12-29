@@ -797,6 +797,88 @@
     padding: 20px;
   }
 }
+.dogs .charts {
+  grid-template-columns: 0.88fr 1.09fr 1fr 1.18fr;
+}
+.dogs .charts section {
+  height: clamp(258px, 28vh, 300px);
+  padding: clamp(12px, 1.1vw, 21px);
+}
+.breedRanking {
+  display: grid;
+  flex: 1;
+  margin-top: 9px;
+  font-size: 12px;
+}
+.breedRanking button {
+  display: grid;
+  grid-template-columns: 16px 62px 1fr 20px;
+  gap: 6px;
+  align-items: center;
+  text-align: left;
+}
+.breedRanking span {
+  text-align: center;
+  line-height: 16px;
+  border-radius: 4px;
+  color: #7789a2;
+  font-size: 11px;
+}
+.breedRanking button:nth-child(-n + 3) span {
+  background: #e5f0ff;
+  color: #146bf2;
+  font-weight: 600;
+}
+.breedRanking b {
+  text-align: right;
+  font-weight: 500;
+}
+.breedRanking i {
+  display: block;
+  height: 7px;
+  border-radius: 3px;
+  background: #edf3fb;
+}
+.breedRanking i i {
+  background: linear-gradient(90deg, #2677ff, #54baff);
+}
+.breedRanking button:hover,
+.breedRanking button[aria-pressed="true"] {
+  color: var(--blue);
+  background: #f1f7ff;
+}
+.breedRanking button[aria-pressed="true"] i i {
+  background: #125fe2;
+}
+@media (max-width: 1400px) {
+  .dogs .legend {
+    font-size: 12px;
+    width: 56%;
+  }
+  .dogs .legend i {
+    margin-right: 4px;
+    width: 7px;
+    height: 7px;
+  }
+  .dogs .distribution {
+    gap: 3%;
+  }
+  .dogs .donut {
+    width: 41%;
+  }
+  .dogs .donut b {
+    font-size: 18px;
+  }
+  .dogs .stats button {
+    font-size: 12px;
+  }
+  .dogs .trend .point span {
+    font-size: 10px;
+  }
+  .dogs .trend .minorDate {
+    display: none;
+  }
+}
 .dogBadge {
   display: grid;
   place-items: center;
